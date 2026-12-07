@@ -747,3 +747,12 @@ button,select,input{max-width:100%}
 .novel-screen-caption p{margin:0;color:var(--reader-text);font:italic 16px/1.65 var(--font-book-display)}
 .reader-paper.reader-night .novel-screen-caption{border-color:rgba(214,173,130,.28);background:rgba(214,173,130,.06)}
 @media(max-width:600px){.novel-screen-caption{margin:1.5em auto;padding:14px}.novel-screen-caption p{font-size:15px}}
+.novel-scene-setting{
+ display:flex;flex-wrap:wrap;gap:9px 22px;margin:1.25em 0 1.8em;padding:12px 15px;
+ border-left:2px solid var(--reader-accent);background:rgba(152,99,77,.055);
+ color:var(--reader-text);font:500 .72em/1.6 var(--font-body);
+}
+.novel-scene-setting span{display:inline-flex;align-items:baseline;gap:8px}
+.novel-scene-setting small{color:var(--reader-accent);font-size:.82em;font-weight:700;letter-spacing:1.1px;text-transform:uppercase}
+.reader-paper.reader-night .novel-scene-setting{background:rgba(214,173,130,.07)}
+@media(max-width:600px){.novel-scene-setting{gap:7px 14px;padding:10px 12px}}
