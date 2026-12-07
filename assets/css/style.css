@@ -616,3 +616,56 @@ button,select,input{max-width:100%}
  .novel-dialogue{display:block;line-height:1.82;margin-bottom:1em}
  .dialogue-speaker{font-size:.82em}
 }
+
+
+/* Editorial typography refinement: the full episode body should read like a printed novel */
+.reader-paper{
+ font-size:var(--reader-font-size,20px);
+ line-height:1.9;
+ text-rendering:optimizeLegibility;
+ -webkit-font-smoothing:antialiased;
+}
+.novel-chapter-body{
+ max-width:100%;
+ font-size:1em;
+ line-height:1.9;
+ overflow-wrap:break-word;
+}
+.novel-chapter-body .novel-narration{
+ margin:0 0 20px;
+ font-size:1em;
+ line-height:1.9;
+ letter-spacing:.002em;
+ text-align:left;
+ text-indent:0;
+ hyphens:auto;
+}
+.novel-chapter-body .novel-narration + .novel-narration{margin-top:0}
+.novel-chapter-body .novel-dialogue{
+ margin:0 0 18px;
+ font-size:1em;
+ line-height:1.85;
+}
+.novel-chapter-body .novel-dialogue + .novel-narration{margin-top:2px}
+.novel-chapter-body .novel-section-heading{
+ margin-top:2.35em;
+ margin-bottom:1em;
+ font-family:var(--font-book-display);
+ font-weight:600;
+}
+.novel-chapter-body strong{
+ font-weight:650;
+ color:inherit;
+}
+.novel-chapter-body em{font-style:italic}
+.novel-chapter-body .novel-list,
+.novel-chapter-body .novel-epigraph{
+ font-family:var(--font-book);
+}
+.reader-paper.reader-night .novel-chapter-body .novel-narration,
+.reader-paper.reader-night .novel-chapter-body .novel-dialogue{color:var(--reader-text)}
+@media(max-width:600px){
+ .reader-paper{font-size:var(--reader-font-size,18px);line-height:1.88}
+ .novel-chapter-body .novel-narration{margin-bottom:18px;line-height:1.88}
+ .novel-chapter-body .novel-dialogue{margin-bottom:16px;line-height:1.82}
+}
