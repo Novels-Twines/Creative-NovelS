@@ -426,7 +426,7 @@ $("#novelSearch").addEventListener("input",render);$("#genreFilter").addEventLis
 $("#colorSearch").addEventListener("input",render);$("#colorSortFilter").addEventListener("change",render);
 $("#mobileMenu").addEventListener("click",()=>{const open=$("#mainNav").classList.toggle("open");$("#mobileMenu").setAttribute("aria-expanded",String(open))});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#mainNav").classList.contains("open")){$("#mainNav").classList.remove("open");$("#mobileMenu").setAttribute("aria-expanded","false");$("#mobileMenu").focus()}});
-$("#loginButton").addEventListener("click",()=>toast("Sign-in will be connected when the backend is ready."));
+const authDialog=$("#authDialog"); $("#loginButton").addEventListener("click",()=>{if(authDialog?.showModal)authDialog.showModal();else go("studio")}); document.addEventListener("click",e=>{if(e.target.closest("[data-open-auth]")){if(authDialog?.showModal)authDialog.showModal();else go("studio")}}); authDialog?.addEventListener("click",e=>{if(e.target===authDialog)authDialog.close()});
 $("#readerBack").addEventListener("click",()=>go("detail"));
 $("#characterBack").addEventListener("click",()=>go("characters"));
 $("#prevEpisode").addEventListener("click",()=>openEpisode(currentEpisode-1));
