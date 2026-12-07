@@ -12,14 +12,14 @@ assert.equal(new Set(ids).size, ids.length, "HTML IDs must be unique");
 for (const id of ["mainContent", "page-home", "page-novels", "page-color", "page-library", "page-about", "page-privacy", "page-reader", "readerContent", "readerShare", "readerMeta", "colorSearch", "colorSortFilter", "colorResultCount", "readerProgressTrack"]) {
   assert.ok(ids.includes(id), `Missing required HTML element: #${id}`);
 }
-for (const feature of ["filteredColorStories", "episodeRequestId", "updateReaderProgress", "shareCurrentEpisode", "renderNextEpisodeCard", "novel-continuity-table", "novel-episode-end", "novel-continuation"]) {
+for (const feature of ["filteredColorStories", "episodeRequestId", "updateReaderProgress", "shareCurrentEpisode", "renderNextEpisodeCard", "novel-continuity-table", "novel-episode-end", "novel-continuation", "novel-screen-caption"]) {
   assert.ok(app.includes(feature), `Missing front-end interaction: ${feature}`);
 }
 for (const match of app.matchAll(/from\s+["'](\.\/[^"']+)["']/g)) {
   const target = resolve(root, "assets/js", match[1]);
   assert.ok(existsSync(target), `Missing JavaScript module: ${match[1]}`);
 }
-for (const selector of [".novel-next-episode", ".novel-continuity-table", ".novel-episode-end", ".novel-continuation"]) {
+for (const selector of [".novel-next-episode", ".novel-continuity-table", ".novel-episode-end", ".novel-continuation", ".novel-screen-caption"]) {
   assert.ok(css.includes(selector), `Missing reader presentation style: ${selector}`);
 }
 JSON.parse(readFileSync(resolve(root, "site.webmanifest"), "utf8"));
