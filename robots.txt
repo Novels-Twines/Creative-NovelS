@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://novels-twines.github.io/Creative-NovelS/sitemap.xml
