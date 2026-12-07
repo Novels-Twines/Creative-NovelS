@@ -225,7 +225,7 @@ function cleanEpisodeBody(source){
  const cleaned=[];
  const nextNumber=currentEpisode+2;
  const nextTeaser=new RegExp("^(?:Chapter|Episode)\\s+0?"+nextNumber+"\\s*[–—:-]","i");
- let skippingLegacyTeaser=false;
+ let skippingLegacyTeaser=false,skippingCharacterList=false;
  for(let index=0;index<blocks.length;index++){
   const value=blocks[index].trim();
   if(!value||/^[-*_]{3,}$/.test(value))continue;
@@ -238,11 +238,16 @@ function cleanEpisodeBody(source){
    }
    continue;
   }
+  if(/^\*\*Main Characters:\*\*$/i.test(value)){skippingCharacterList=true;continue}
+  if(skippingCharacterList){
+   if(value.split("\n").every(line=>/^[-*]\s+/.test(line.trim())))continue;
+   skippingCharacterList=false;
+  }
   if(/^\*{0,2}Next Episode:\*{0,2}/i.test(value))continue;
   if(/^\*{0,2}Final Quote:\*{0,2}/i.test(value))continue;
   if(index===0&&(/^(?:#{1,3}\s*)?(?:Episode|Chapter)\s+\d+\s*[–—:-]/i.test(value)))continue;
-  if(/^(?:\*\*)?(?:Genre|Main Characters|Featured Vehicle|Vehicle|Chapter Theme|Episode Theme|Route|Next Destination|Previous Destination|Location|Episode Route)(?:\*\*)?:/i.test(value))continue;
-  if(value.split("\n").every(line=>/^\*\*(?:Genre|Main Characters|Featured Vehicle|Vehicle|Chapter Theme|Episode Theme|Route|Next Destination|Previous Destination|Location|Episode Route):\*\*/i.test(line.trim())))continue;
+  if(/^(?:\*\*)?(?:Genre|Main Characters|Featured Vehicle|Vehicle|Chapter Theme|Episode Theme|Route|Next Destination|Previous Destination|Episode Route)(?:\*\*)?:/i.test(value))continue;
+  if(value.split("\n").every(line=>/^\*\*(?:Genre|Main Characters|Featured Vehicle|Vehicle|Chapter Theme|Episode Theme|Route|Next Destination|Previous Destination|Episode Route):\*\*/i.test(line.trim())))continue;
   cleaned.push(value);
  }
  return cleaned.join("\n\n");
@@ -273,7 +278,8 @@ function renderMarkdown(source,story){
   if(/^Story Continuity$/i.test(legacyHeading)){
    output.push('<h2 class="novel-section-heading novel-continuity-heading">Story continuity</h2>');continue;
   }
-  if(/^End of (?:Chapter|Episode)\s+\d+/i.test(value)){
+  const normalizedEnd=value.replace(/^#{1,6}\s*/,"").trim();
+  if(/^End of (?:Chapter|Episode)\s+\d+/i.test(normalizedEnd)){
    output.push('<div class="novel-episode-end"><span>✦</span><p>End of episode</p><span>✦</span></div>');continue;
   }
   if(/^To Be Continued[.!…]*$/i.test(value)){
@@ -290,6 +296,10 @@ function renderMarkdown(source,story){
    output.push('<figure class="story-artwork-page"><img src="'+escapeHtml(src)+'" alt="'+alt+'" loading="lazy"><figcaption>'+alt+'</figcaption></figure>');continue;
   }
   const lines=value.split("\n").map(line=>line.trim()).filter(Boolean);
+  const settings=lines.map(line=>line.match(/^\*\*(Location|Time):\*\*\s*(.*)$/));
+  if(settings.length&&settings.every(Boolean)){
+   output.push('<div class="novel-scene-setting">'+settings.map(match=>'<span><small>'+escapeHtml(match[1])+'</small>'+renderInlineMarkdown(match[2])+'</span>').join("")+'</div>');continue;
+  }
   if(/^\*\*ON-SCREEN TEXT:\*\*$/i.test(value)&&blocks[i+1]){
    const caption=blocks[i+1].trim().replace(/^\*+|\*+$/g,"");
    output.push('<div class="novel-screen-caption"><span>ON-SCREEN TEXT</span><p>'+renderInlineMarkdown(caption)+'</p></div>');
