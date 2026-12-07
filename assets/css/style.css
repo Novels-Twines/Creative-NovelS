@@ -420,7 +420,7 @@ button,select,input{max-width:100%}
  --reader-text:#302724;
  --reader-muted:#645650;
  --reader-accent:#98634d;
- --font-book:"Literata",Georgia,serif;
+ --font-book:"Source Serif 4",Georgia,serif;
  --font-book-display:"Cormorant Garamond",Georgia,serif;
 }
 .reader-top{max-width:900px;margin:34px auto 18px;align-items:center}
@@ -439,7 +439,9 @@ button,select,input{max-width:100%}
  font-family:var(--font-book);
  font-size:var(--reader-font-size,19px);
  line-height:1.95;
- letter-spacing:.005em;
+ letter-spacing:.002em;
+ font-optical-sizing:auto;
+ font-kerning:normal;
 }
 .novel-chapter-opening{text-align:center;padding:5px 0 38px;margin:0 0 38px;border-bottom:1px solid rgba(125,92,72,.2)}
 .chapter-series{font:600 11px var(--font-body);letter-spacing:2.7px;text-transform:uppercase;color:var(--reader-muted)}
