@@ -405,3 +405,11 @@ button,select,input{max-width:100%}
 .footer-disclaimer{display:block;margin-top:6px}
 .noscript-notice{max-width:900px;margin:20px auto;padding:16px;border:1px solid var(--line);color:var(--muted);text-align:center}
 @media(max-width:600px){.policy-content{padding:0 18px}.policy-content h2{font-size:21px}}
+
+
+/* Branded static-hosting fallback page */
+.not-found-page{min-height:100vh;max-width:760px;margin:auto;padding:18vh 28px 60px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:16px}
+.not-found-code{margin:0;color:var(--red);font:800 clamp(90px,18vw,170px)/.9 var(--font-display);letter-spacing:-8px}
+.not-found-page h1{font:700 clamp(30px,5vw,48px)/1.15 var(--font-display);margin:0;color:var(--text)}
+.not-found-page>p:not(.not-found-code){max-width:480px;color:var(--muted);line-height:1.8;font-size:14px}
+.not-found-page .primary-button{text-decoration:none;margin-top:12px}
