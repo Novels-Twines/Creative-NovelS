@@ -167,16 +167,44 @@ async function getEpisode(story,index){
  if(episode.status!=="published")throw new Error("This episode is not published.");
  episodeCache.set(path,episode);return episode;
 }
+function renderInlineMarkdown(value){
+ let text=escapeHtml(value);
+ text=text.replace(/`([^`]+)`/g,"<code>$1</code>");
+ text=text.replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+ text=text.replace(/(^|[^*])\*([^*]+)\*(?!\*)/g,"$1<em>$2</em>");
+ return text;
+}
+function cleanEpisodeBody(source){
+ const blocks=String(source||"").replace(/\r/g,"").trim().split(/\n{2,}/);
+ return blocks.filter((block,index)=>{
+  const value=block.trim();
+  if(!value||/^[-*_]{3,}$/.test(value))return false;
+  if(index===0&&(/^(?:#{1,3}\s*)?(?:Episode|Chapter)\s+\d+\s*[–—:-]/i.test(value)))return false;
+  if(/^(?:\*\*)?(?:Genre|Main Characters|Featured Vehicle|Vehicle|Chapter Theme|Episode Theme|Route|Next Destination|Previous Destination|Location|Episode Route)(?:\*\*)?:/i.test(value))return false;
+  if(value.split("\n").every(line=>/^\*\*(?:Genre|Main Characters|Featured Vehicle|Vehicle|Chapter Theme|Episode Theme|Route|Next Destination|Previous Destination|Location|Episode Route):\*\*/i.test(line.trim())))return false;
+  return true;
+ }).join("\n\n");
+}
 function renderMarkdown(source,story){
  const blocks=String(source||"").trim().split(/\n{2,}/);
  return blocks.map(block=>{
-  const image=block.trim().match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+  const value=block.trim();
+  if(/^[-*_]{3,}$/.test(value))return '<div class="novel-scene-break" role="separator" aria-label="Scene break"><span>✦</span><i></i><span>✦</span></div>';
+  const image=value.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
   if(image){const alt=escapeHtml(image[1]||"Story artwork"),path=image[2].trim();if(path.startsWith("/")||path.includes("..")||/^[a-z]+:/i.test(path))return "";const src=CONTENT_BASE+contentPath(path);return '<figure class="story-artwork-page"><img src="'+escapeHtml(src)+'" alt="'+alt+'" loading="lazy"><figcaption>'+alt+'</figcaption></figure>'}
-  const escaped=escapeHtml(block),lines=escaped.split("\n");
-  if(lines.every(line=>/^#{1,3}\s/.test(line)))return lines.map(line=>{const n=line.match(/^(#{1,3})\s(.*)$/);return n?"<h"+n[1].length+">"+n[2]+"</h"+n[1].length+">":""}).join("");
-  if(lines.every(line=>/^>\s?/.test(line)))return "<blockquote>"+lines.map(line=>line.replace(/^>\s?/,"")).join("<br>")+"</blockquote>";
-  if(lines.every(line=>/^[-*]\s/.test(line)))return "<ul>"+lines.map(line=>"<li>"+line.replace(/^[-*]\s/,"")+"</li>").join("")+"</ul>";
-  return "<p>"+lines.join("<br>")+"</p>";
+  const lines=value.split("\n").map(line=>line.trim()).filter(Boolean);
+  if(lines.every(line=>/^#{1,3}\s/.test(line)))return lines.map(line=>{const n=line.match(/^(#{1,3})\s(.*)$/);return n?'<h'+n[1].length+' class="novel-section-heading">'+renderInlineMarkdown(n[2])+'</h'+n[1].length+'>':""}).join("");
+  if(lines.length===1&&/^\d+[.)]\s+/.test(lines[0]))return '<h2 class="novel-section-heading">'+renderInlineMarkdown(lines[0].replace(/^\d+[.)]\s+/,""))+'</h2>';
+  if(lines.every(line=>/^>\s?/.test(line)))return '<blockquote class="novel-epigraph">'+lines.map(line=>renderInlineMarkdown(line.replace(/^>\s?/,""))).join("<br>")+'</blockquote>';
+  if(lines.every(line=>/^[-*]\s/.test(line)))return '<ul class="novel-list">'+lines.map(line=>'<li>'+renderInlineMarkdown(line.replace(/^[-*]\s/,""))+'</li>').join("")+'</ul>';
+  const dialogue=lines.map(line=>{
+   const match=line.match(/^\*\*([^*]+):\*\*\s*(.*)$/)||line.match(/^([A-Z][A-Za-z .'-]{1,34}):\s+(.+)$/);
+   if(!match)return null;
+   const speaker=match[1].trim(),thought=/thinking|thought|inner voice/i.test(speaker);
+   return '<p class="novel-dialogue'+(thought?' is-thought':'')+'"><span class="dialogue-speaker">'+renderInlineMarkdown(speaker)+'</span><span class="dialogue-text">'+renderInlineMarkdown(match[2])+'</span></p>';
+  });
+  if(dialogue.every(Boolean))return dialogue.join("");
+  return '<p class="novel-narration">'+lines.map(renderInlineMarkdown).join(" ")+'</p>';
  }).join("");
 }
 function openSharedEpisodeRoute(){const match=location.hash.match(/^#([^/]+)\/(\d+)$/);if(!match)return;let id;try{id=decodeURIComponent(match[1])}catch{return}const episodeIndex=Math.max(0,Number(match[2])-1);if(![...stories,...colorStories].some(story=>story.id===id))return;openStory(id).then(()=>openEpisode(episodeIndex));}
@@ -199,7 +227,7 @@ async function openEpisode(i){
  $("#readerContent").innerHTML='<p class="reader-loading">Loading episode…</p>';$("#episodePosition").textContent="Loading…";go("reader");
  try{
   const ep=await getEpisode(currentStory,currentEpisode);
-  setReaderMode(currentStory.type);$("#readerLabel").textContent=currentStory.type==="ColorNovel"?"COLORNOVELS VISUAL READER":"NOVELS-TWINES READER";$("#readerContent").classList.toggle("color-reader",currentStory.type==="ColorNovel");$("#readerContent").innerHTML='<div class="chapter-kicker">'+escapeHtml(currentStory.title.toUpperCase())+'</div><h1>'+escapeHtml(ep.title||"Episode "+(currentEpisode+1))+'</h1>'+renderMarkdown(ep.body,currentStory);
+  setReaderMode(currentStory.type);$("#readerLabel").textContent=currentStory.type==="ColorNovel"?"COLORNOVELS VISUAL READER":"NOVELS-TWINES READER";$("#readerContent").classList.toggle("color-reader",currentStory.type==="ColorNovel");const episodeNumber=String(currentEpisode+1).padStart(2,"0");const episodeTitle=ep.title||"Episode "+(currentEpisode+1);const cleanBody=cleanEpisodeBody(ep.body);$("#readerContent").innerHTML='<header class="novel-chapter-opening"><div class="chapter-series">'+escapeHtml(currentStory.title)+'</div><div class="chapter-ornament" aria-hidden="true">✦</div><div class="chapter-kicker">EPISODE '+episodeNumber+'</div><h1>'+escapeHtml(episodeTitle)+'</h1>'+(ep.summary?'<p class="chapter-deck">'+escapeHtml(ep.summary)+'</p>':"")+'<div class="chapter-opening-rule" aria-hidden="true"></div></header><div class="novel-chapter-body">'+renderMarkdown(cleanBody,currentStory)+'</div>';
   $("#episodePosition").textContent='Episode '+(currentEpisode+1)+' of '+currentStory.episodesList.length;
   const wordCount=(ep.body.match(/\b[\w’'-]+\b/g)||[]).length;const readingMinutes=Math.max(1,Math.ceil(wordCount/220));$("#readerMeta").textContent=wordCount.toLocaleString()+" words · about "+readingMinutes+" min read";
   const saved=getReadingProgress(currentStory.id);const initialProgress=saved&&saved.episodeIndex===currentEpisode?saved.scrollPercent:0;saveReadingProgress(currentStory.id,currentEpisode,initialProgress);updateBookmarkButton();requestAnimationFrame(()=>{const max=document.documentElement.scrollHeight-window.innerHeight;window.scrollTo(0,max>0?max*initialProgress/100:0);updateReaderProgress();});
