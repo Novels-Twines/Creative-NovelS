@@ -8,8 +8,11 @@ const html = readFileSync(resolve(root, "index.html"), "utf8");
 const app = readFileSync(resolve(root, "assets/js/app.js"), "utf8");
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
 assert.equal(new Set(ids).size, ids.length, "HTML IDs must be unique");
-for (const id of ["mainContent", "page-home", "page-novels", "page-color", "page-library", "page-about", "page-privacy", "page-reader", "readerContent", "readerShare", "readerMeta"]) {
+for (const id of ["mainContent", "page-home", "page-novels", "page-color", "page-library", "page-about", "page-privacy", "page-reader", "readerContent", "readerShare", "readerMeta", "colorSearch", "colorSortFilter", "colorResultCount", "readerProgressTrack"]) {
   assert.ok(ids.includes(id), `Missing required HTML element: #${id}`);
+}
+for (const feature of ["filteredColorStories", "episodeRequestId", "updateReaderProgress", "shareCurrentEpisode"]) {
+  assert.ok(app.includes(feature), `Missing front-end interaction: ${feature}`);
 }
 for (const match of app.matchAll(/from\s+["'](\.\/[^"']+)["']/g)) {
   const target = resolve(root, "assets/js", match[1]);
