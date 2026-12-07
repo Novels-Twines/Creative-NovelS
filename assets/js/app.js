@@ -68,7 +68,8 @@ async function loadLibrary(){
    retry.type="button";retry.className="outline-button";retry.textContent="Retry";
    retry.addEventListener("click",loadLibrary);status.appendChild(retry);
   }
-  $("#resultCount").textContent="Library unavailable";\n  renderMyLibrary();
+  $("#resultCount").textContent="Library unavailable";
+  renderMyLibrary();
  }
 }
 function coverMarkup(s){return s.cover?'<img class="cover-image" src="'+escapeHtml(CONTENT_BASE+contentPath(s.cover))+'" alt="Cover of '+escapeHtml(s.title)+'" loading="lazy" onerror="this.parentElement.classList.remove(\'has-cover\');this.remove()">':""}
