@@ -56,6 +56,7 @@ async function loadGroup(entries,kind){
   const checked=await Promise.all(item.episodesList.map(async episodeRef=>{
    try{
     const episode=parseEpisodeMarkdown(await fetchEpisodeText(episodeRef.file),episodeRef.file);
+    if(episode.status==="published")episodeCache.set(episodeRef.file,episode);
     return episode.status==="published"?{...episodeRef,title:episode.title||episodeRef.id}:null;
    }catch(error){console.warn("Skipping unavailable episode:",episodeRef.id,error);return null}
   }));
