@@ -238,8 +238,8 @@ function cleanEpisodeBody(source){
    }
    continue;
   }
-  if(/^\*{0,2}Next Episode\*{0,2}\s*:/i.test(value))continue;
-  if(/^\*{0,2}Final Quote\*{0,2}\s*:/i.test(value))continue;
+  if(/^\*{0,2}Next Episode:\*{0,2}/i.test(value))continue;
+  if(/^\*{0,2}Final Quote:\*{0,2}/i.test(value))continue;
   if(index===0&&(/^(?:#{1,3}\s*)?(?:Episode|Chapter)\s+\d+\s*[–—:-]/i.test(value)))continue;
   if(/^(?:\*\*)?(?:Genre|Main Characters|Featured Vehicle|Vehicle|Chapter Theme|Episode Theme|Route|Next Destination|Previous Destination|Location|Episode Route)(?:\*\*)?:/i.test(value))continue;
   if(value.split("\n").every(line=>/^\*\*(?:Genre|Main Characters|Featured Vehicle|Vehicle|Chapter Theme|Episode Theme|Route|Next Destination|Previous Destination|Location|Episode Route):\*\*/i.test(line.trim())))continue;
