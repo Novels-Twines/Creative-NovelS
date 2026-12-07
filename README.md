@@ -20,7 +20,7 @@ Do not upload novel chapters into this website repository. Add stories through t
 - Novel catalogue with title, author, and genre search, genre filtering, and title sorting.
 - Separate ColorNovels collection with a dedicated visual-story reading mode.
 - Novel detail pages with published episode lists and resume-reading shortcuts.
-- Reading view with previous/next episode navigation, keyboard shortcuts, estimated reading time, sharing, adjustable text size, page width, reading theme, bookmarks, and saved progress.\n- My Library page for local reading progress and bookmarked episodes.
+- Reading view with previous/next episode navigation, keyboard shortcuts, estimated reading time, sharing, adjustable text size, page width, reading theme, bookmarks, and saved progress.\n- My Library page for local reading progress and bookmarked episodes.\n- About and Privacy pages explaining the project and browser-local reading data.\n- Shareable episode URLs with direct episode opening.
 - Responsive desktop and mobile navigation.
 - Accessible focus indicators, labelled catalogue controls, keyboard-friendly story cards, and loading/error messages.
 
