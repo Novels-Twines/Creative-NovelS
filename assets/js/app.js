@@ -82,6 +82,7 @@ function render(){
  genreFilter.value=availableGenres.includes(selectedGenre)?selectedGenre:"all";
  const matches=filtered();
  const latest=stories.slice(0,4);
+ document.querySelector("#latestGrid").closest(".content-section").hidden=stories.length<2;
  $("#latestGrid").innerHTML=latest.map(card).join("")||'<div class="empty-state"><strong>Stories are being prepared</strong>New novels will appear here after their chapters are reviewed and approved.</div>';
  $("#novelGrid").innerHTML=matches.map(card).join("")||'<div class="empty-state"><strong>No matching novels</strong>Try another title, author, or genre. Published stories will appear here when they are ready.</div>';
  $("#colorGrid").innerHTML=colorStories.map(card).join("")||'<div class="empty-state"><strong>ColorNovels are in preparation</strong>Visual stories will appear here after their artwork and chapters are ready.</div>';
@@ -100,6 +101,8 @@ function render(){
  const genreNames=[...new Set(stories.flatMap(story=>story.genres))].slice(0,8);
  $("#homeGenreChips").innerHTML=genreNames.length?genreNames.map(genre=>'<button type="button" data-genre="'+escapeHtml(genre)+'">'+escapeHtml(genre)+'</button>').join(""):'<span class="genre-empty">Genres will appear as published stories are added.</span>';
  const recentEpisodes=stories.flatMap(story=>story.episodesList.map((episode,index)=>({story,episode,index}))).slice(0,4);
+ document.querySelector(".latest-episodes-section > .section-heading").hidden=recentEpisodes.length===0;
+ $("#latestEpisodesGrid").hidden=recentEpisodes.length===0;
  $("#latestEpisodesGrid").innerHTML=recentEpisodes.length?recentEpisodes.map(item=>'<button class="latest-episode-card" type="button" data-story="'+escapeHtml(item.story.id)+'" data-open-episode="'+item.index+'"><span class="episode-card-mark">'+escapeHtml(item.story.glyph)+'</span><span class="episode-card-copy"><small>'+escapeHtml(item.story.title)+'</small><strong>'+escapeHtml(item.episode.title||("Episode "+(item.index+1)))+'</strong><span>Read episode <span aria-hidden="true">→</span></span></span></button>').join(""):'<div class="empty-state"><strong>New chapters will appear here</strong>Published episodes from the library will be featured in this section.</div>';
  $("#resultCount").textContent=matches.length+" stories";
 }
@@ -114,6 +117,9 @@ function renderUpcomingCard(item){
  return '<article class="upcoming-card"><div class="upcoming-card-art">'+image+'<span class="coming-soon-label">COMING SOON</span></div><div class="upcoming-card-copy"><small>'+escapeHtml(item.genre||"UPCOMING STORY")+'</small><h2>'+escapeHtml(item.title)+'</h2><p>'+escapeHtml(item.teaser||"A new story is on its way.")+'</p>'+date+'</div></article>';
 }
 function renderPublicExtras(){
+ document.querySelector(".home-characters-teaser").hidden=characters.length===0;
+ document.querySelector(".home-upcoming-teaser").hidden=upcomingStories.length===0;
+ document.querySelector(".feature-banner").hidden=colorStories.length===0;
  const characterCards=characters.map(renderCharacterCard);
  $("#charactersGrid").innerHTML=characterCards.join("")||'<div class="empty-state"><strong>No public character profiles yet</strong>Character profiles will appear after they are approved and published.</div>';
  $("#homeCharactersGrid").innerHTML=characterCards.slice(0,3).join("")||'<div class="empty-state"><strong>Characters are coming</strong>Approved public profiles will be featured here.</div>';
