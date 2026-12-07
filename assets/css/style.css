@@ -365,3 +365,6 @@ button,select,input{max-width:100%}
  .reader-tools-group{width:auto}
  .reader-tool-button{font-size:8px;padding:6px}
 }
+
+/* Conditional homepage sections and accessible empty-state handling */
+[hidden]{display:none!important}
