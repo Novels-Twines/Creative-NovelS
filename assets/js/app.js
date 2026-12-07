@@ -187,7 +187,7 @@ async function openEpisode(i){
   const ep=await getEpisode(currentStory,currentEpisode);
   setReaderMode(currentStory.type);$("#readerLabel").textContent=currentStory.type==="ColorNovel"?"COLORNOVELS VISUAL READER":"NOVELS-TWINES READER";$("#readerContent").classList.toggle("color-reader",currentStory.type==="ColorNovel");$("#readerContent").innerHTML='<div class="chapter-kicker">'+escapeHtml(currentStory.title.toUpperCase())+'</div><h1>'+escapeHtml(ep.title||"Episode "+(currentEpisode+1))+'</h1>'+renderMarkdown(ep.body,currentStory);
   $("#episodePosition").textContent='Episode '+(currentEpisode+1)+' of '+currentStory.episodesList.length;
-  const saved=getReadingProgress(currentStory.id);const initialProgress=saved&&saved.episodeIndex===currentEpisode?saved.scrollPercent:0;saveReadingProgress(currentStory.id,currentEpisode,initialProgress);updateReaderProgress();updateBookmarkButton();
+  const saved=getReadingProgress(currentStory.id);const initialProgress=saved&&saved.episodeIndex===currentEpisode?saved.scrollPercent:0;saveReadingProgress(currentStory.id,currentEpisode,initialProgress);updateBookmarkButton();requestAnimationFrame(()=>{const max=document.documentElement.scrollHeight-window.innerHeight;window.scrollTo(0,max>0?max*initialProgress/100:0);updateReaderProgress();});
  }catch(error){
   console.error(error);$("#readerContent").innerHTML='<h1>Episode unavailable</h1><p>The episode could not be loaded. Check your connection and try again.</p><button class="outline-button" type="button" data-episode="'+currentEpisode+'">Retry episode</button>';$("#episodePosition").textContent="Unavailable";
  }
