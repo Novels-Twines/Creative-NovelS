@@ -294,6 +294,7 @@ async function openEpisode(i){
    updateReaderProgress();
   });
  }catch(error){
+  if(requestId!==episodeRequestId||currentStory?.id!==story.id)return;
   console.error(error);$("#readerContent").innerHTML='<h1>Episode unavailable</h1><p>The episode could not be loaded. Check your connection and try again.</p><button class="outline-button" type="button" data-episode="'+currentEpisode+'">Retry episode</button>';$("#episodePosition").textContent="Unavailable";
  }
  $("#prevEpisode").disabled=currentEpisode===0;
@@ -340,7 +341,7 @@ window.addEventListener("scroll",()=>{
  if(!$("#page-reader").classList.contains("active")||progressFrame)return;
  progressFrame=requestAnimationFrame(()=>{progressFrame=0;updateReaderProgress()});
 },{passive:true});
- $("#readerShare")?.addEventListener("click",shareCurrentEpisode);
+ // Share is handled by the delegated click listener above.
  document.addEventListener("keydown",e=>{if(!$("#page-reader").classList.contains("active")||e.altKey||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==="ArrowLeft"&&!$("#prevEpisode").disabled){e.preventDefault();openEpisode(currentEpisode-1)}if(e.key==="ArrowRight"&&!$("#nextEpisode").disabled){e.preventDefault();if(currentEpisode===currentStory.episodesList.length-1)go("detail");else openEpisode(currentEpisode+1)}});
  $("#year").textContent=new Date().getFullYear();
 initTheme();
