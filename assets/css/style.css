@@ -691,3 +691,51 @@ button,select,input{max-width:100%}
 .catalog-tools input:focus-visible{outline-offset:2px}
 @media(max-width:800px){.color-catalog-tools{margin-inline:20px;padding:0}.color-catalog-tools .search-box{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Editorial end matter, legacy manuscript tables, and dynamic episode hand-off */
+.novel-episode-end{
+ display:flex;align-items:center;justify-content:center;gap:14px;
+ margin:3.2em auto 1.1em;color:var(--reader-accent);
+ font:600 10px/1.4 var(--font-body);letter-spacing:2px;text-transform:uppercase;
+}
+.novel-episode-end span{font-size:13px}
+.novel-episode-end p{margin:0;color:var(--reader-muted)}
+.novel-continuation{
+ margin:0 auto 2.8em;text-align:center;color:var(--reader-accent);
+ font:600 11px/1.5 var(--font-body);letter-spacing:2.2px;text-transform:uppercase;
+}
+.novel-continuity-heading{margin-top:3em!important;font-size:23px!important}
+.novel-continuity-table-wrap{
+ max-width:100%;margin:1.1em 0 2.4em;overflow-x:auto;
+ border:1px solid rgba(125,92,72,.22);border-radius:5px;
+}
+.novel-continuity-table{width:100%;border-collapse:collapse;font:400 .76em/1.6 var(--font-body);color:var(--reader-text)}
+.novel-continuity-table th,.novel-continuity-table td{
+ padding:10px 13px;text-align:left;vertical-align:top;border-bottom:1px solid rgba(125,92,72,.16);
+}
+.novel-continuity-table th{font-size:.9em;font-weight:700;color:var(--reader-accent);background:rgba(125,92,72,.08)}
+.novel-continuity-table tbody tr:last-child td{border-bottom:0}
+.novel-continuity-table tbody tr:nth-child(even){background:rgba(125,92,72,.035)}
+.reader-paper.reader-night .novel-continuity-table-wrap{border-color:rgba(214,173,130,.22)}
+.reader-paper.reader-night .novel-continuity-table th,.reader-paper.reader-night .novel-continuity-table td{border-color:rgba(214,173,130,.16)}
+.novel-next-episode{
+ margin:3.5em 0 1em;padding:clamp(22px,4vw,34px);
+ border:1px solid rgba(152,99,77,.28);border-radius:5px;
+ background:linear-gradient(135deg,rgba(152,99,77,.09),rgba(152,99,77,.025));
+}
+.novel-next-label{display:block;color:var(--reader-accent);font:700 9px/1.5 var(--font-body);letter-spacing:2px}
+.novel-next-episode h2{margin:12px 0 5px;font:600 25px/1.2 var(--font-book-display);color:var(--reader-text)}
+.novel-next-episode p{margin:0 0 18px;color:var(--reader-muted);font:500 16px/1.5 var(--font-book-display)}
+.novel-next-button{
+ display:inline-flex;align-items:center;gap:18px;padding:11px 15px;
+ border:1px solid var(--reader-accent);border-radius:3px;background:transparent;
+ color:var(--reader-accent);font:700 10px/1.4 var(--font-body);letter-spacing:.5px;
+}
+.novel-next-button:hover{background:var(--reader-accent);color:#fff}
+.novel-next-button:focus-visible{outline:2px solid var(--reader-accent);outline-offset:3px}
+@media(max-width:600px){
+ .novel-episode-end{margin:2.6em auto 1em}
+ .novel-continuity-table th,.novel-continuity-table td{padding:9px 10px}
+ .novel-next-episode{margin-top:2.7em}
+ .novel-next-episode h2{font-size:22px}
+}
