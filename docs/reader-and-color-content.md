@@ -55,14 +55,17 @@ The website renders these image blocks as individual visual pages in the ColorNo
 
 ## Reader controls
 
+The text-novel reader is designed as a digital book page rather than a document preview. It uses literary serif typography, a chapter-opening title treatment, a restrained epigraph style, indented narrative paragraphs, distinct speaker labels, scene dividers, and responsive page margins. Legacy episode headings and production metadata are normalized or hidden when the reader renders the chapter.
+
 The reading toolbar provides:
 
-- **A− / A+:** decrease or increase text size.
-- **Wide page:** switch between the standard and wider reading column.
-- **Night reading:** use a darker reading surface.
-- **Reset:** restore the default reading preferences.
+- **A− / A+:** adjust the literary body type size.
+- **Wide page:** switch between the book's standard measure and a wider reading column.
+- **Theme:** cycle between Classic (warm ivory), Sepia (aged paper), and Night (low-light dark paper).
+- **Reset:** restore the default type size, width, and Classic theme.
+- **Bookmark / Share:** save the current episode locally or share its direct reading link.
 
-Reader preferences are saved in the visitor's browser. They do not change the story files or affect other readers.
+Reader preferences, progress, and bookmarks are saved in the visitor's browser. They do not change the story files or affect other readers. The reader keeps its own paper themes separate from the website's overall light/dark site theme.
 
 ## Before publishing
 
