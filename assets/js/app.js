@@ -221,36 +221,110 @@ function renderInlineMarkdown(value){
 }
 function cleanEpisodeBody(source){
  const blocks=String(source||"").replace(/\r/g,"").trim().split(/\n{2,}/);
- return blocks.filter((block,index)=>{
-  const value=block.trim();
-  if(!value||/^[-*_]{3,}$/.test(value))return false;
-  if(index===0&&(/^(?:#{1,3}\s*)?(?:Episode|Chapter)\s+\d+\s*[–—:-]/i.test(value)))return false;
-  if(/^(?:\*\*)?(?:Genre|Main Characters|Featured Vehicle|Vehicle|Chapter Theme|Episode Theme|Route|Next Destination|Previous Destination|Location|Episode Route)(?:\*\*)?:/i.test(value))return false;
-  if(value.split("\n").every(line=>/^\*\*(?:Genre|Main Characters|Featured Vehicle|Vehicle|Chapter Theme|Episode Theme|Route|Next Destination|Previous Destination|Location|Episode Route):\*\*/i.test(line.trim())))return false;
-  return true;
- }).join("\n\n");
+ const cleaned=[];
+ const nextNumber=currentEpisode+2;
+ const nextTeaser=new RegExp("^(?:Chapter|Episode)\\s+0?"+nextNumber+"\\s*[–—:-]","i");
+ let skippingLegacyTeaser=false;
+ for(let index=0;index<blocks.length;index++){
+  const value=blocks[index].trim();
+  if(!value||/^[-*_]{3,}$/.test(value))continue;
+  if(nextTeaser.test(value)){skippingLegacyTeaser=true;continue}
+  if(skippingLegacyTeaser){
+   if(/^\*{0,4}\s*Story Continuity\s*\*{0,4}$/i.test(value)){
+    skippingLegacyTeaser=false;cleaned.push("Story Continuity");continue;
+   }
+   continue;
+  }
+  if(index===0&&(/^(?:#{1,3}\s*)?(?:Episode|Chapter)\s+\d+\s*[–—:-]/i.test(value)))continue;
+  if(/^(?:\*\*)?(?:Genre|Main Characters|Featured Vehicle|Vehicle|Chapter Theme|Episode Theme|Route|Next Destination|Previous Destination|Location|Episode Route)(?:\*\*)?:/i.test(value))continue;
+  if(value.split("\n").every(line=>/^\*\*(?:Genre|Main Characters|Featured Vehicle|Vehicle|Chapter Theme|Episode Theme|Route|Next Destination|Previous Destination|Location|Episode Route):\*\*/i.test(line.trim())))continue;
+  cleaned.push(value);
+ }
+ return cleaned.join("\n\n");
 }
 function renderMarkdown(source,story){
  const blocks=String(source||"").trim().split(/\n{2,}/);
- return blocks.map(block=>{
-  const value=block.trim();
-  if(/^[-*_]{3,}$/.test(value))return '<div class="novel-scene-break" role="separator" aria-label="Scene break"><span>✦</span><i></i><span>✦</span></div>';
+ const output=[];
+ const isTableRow=value=>value.includes("|")&&value.split("|").length>=3;
+ const tableCells=value=>value.split("|").map(cell=>cell.trim().replace(/^\*+|\*+$/g,"")).filter((cell,index,all)=>!(index===0&&cell==="")&&!(index===all.length-1&&cell===""));
+ for(let i=0;i<blocks.length;i++){
+  const value=blocks[i].trim();
+  if(!value)continue;
+  if(isTableRow(value)){
+   const rows=[];
+   while(i<blocks.length&&isTableRow(blocks[i].trim())){
+    const cells=tableCells(blocks[i].trim());
+    if(!cells.every(cell=>/^:?-{3,}:?$/.test(cell)))rows.push(cells);
+    i++;
+   }
+   i--;
+   if(rows.length){
+    const header=rows[0],body=rows.slice(1);
+    output.push('<div class="novel-continuity-table-wrap"><table class="novel-continuity-table"><thead><tr>'+header.map(cell=>'<th scope="col">'+renderInlineMarkdown(cell)+'</th>').join("")+'</tr></thead><tbody>'+body.map(row=>'<tr>'+header.map((_,index)=>'<td>'+renderInlineMarkdown(row[index]||"")+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>');
+   }
+   continue;
+  }
+  const legacyHeading=value.replace(/^\*{1,4}\s*/,"").replace(/\*{1,4}$/,"").trim();
+  if(/^Story Continuity$/i.test(legacyHeading)){
+   output.push('<h2 class="novel-section-heading novel-continuity-heading">Story continuity</h2>');continue;
+  }
+  if(/^End of (?:Chapter|Episode)\s+\d+/i.test(value)){
+   output.push('<div class="novel-episode-end"><span>✦</span><p>End of episode</p><span>✦</span></div>');continue;
+  }
+  if(/^To Be Continued[.!…]*$/i.test(value)){
+   output.push('<p class="novel-continuation">To be continued…</p>');continue;
+  }
+  if(/^[-*_]{3,}$/.test(value)){
+   output.push('<div class="novel-scene-break" role="separator" aria-label="Scene break"><span>✦</span><i></i><span>✦</span></div>');continue;
+  }
   const image=value.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
-  if(image){const alt=escapeHtml(image[1]||"Story artwork"),path=image[2].trim();if(path.startsWith("/")||path.includes("..")||/^[a-z]+:/i.test(path))return "";const src=CONTENT_BASE+contentPath(path);return '<figure class="story-artwork-page"><img src="'+escapeHtml(src)+'" alt="'+alt+'" loading="lazy"><figcaption>'+alt+'</figcaption></figure>'}
+  if(image){
+   const alt=escapeHtml(image[1]||"Story artwork"),path=image[2].trim();
+   if(path.startsWith("/")||path.includes("..")||/^[a-z]+:/i.test(path))continue;
+   const src=CONTENT_BASE+contentPath(path);
+   output.push('<figure class="story-artwork-page"><img src="'+escapeHtml(src)+'" alt="'+alt+'" loading="lazy"><figcaption>'+alt+'</figcaption></figure>');continue;
+  }
   const lines=value.split("\n").map(line=>line.trim()).filter(Boolean);
-  if(lines.every(line=>/^#{1,3}\s/.test(line)))return lines.map(line=>{const n=line.match(/^(#{1,3})\s(.*)$/);return n?'<h'+n[1].length+' class="novel-section-heading">'+renderInlineMarkdown(n[2])+'</h'+n[1].length+'>':""}).join("");
-  if(lines.length===1&&/^\d+[.)]\s+/.test(lines[0]))return '<h2 class="novel-section-heading">'+renderInlineMarkdown(lines[0].replace(/^\d+[.)]\s+/,""))+'</h2>';
-  if(lines.every(line=>/^>\s?/.test(line)))return '<blockquote class="novel-epigraph">'+lines.map(line=>renderInlineMarkdown(line.replace(/^>\s?/,""))).join("<br>")+'</blockquote>';
-  if(lines.every(line=>/^[-*]\s/.test(line)))return '<ul class="novel-list">'+lines.map(line=>'<li>'+renderInlineMarkdown(line.replace(/^[-*]\s/,""))+'</li>').join("")+'</ul>';
+  if(lines.every(line=>/^#{1,3}\s/.test(line))){
+   output.push(lines.map(line=>{const n=line.match(/^(#{1,3})\s(.*)$/);return n?'<h'+n[1].length+' class="novel-section-heading">'+renderInlineMarkdown(n[2])+'</h'+n[1].length+'>':""}).join(""));continue;
+  }
+  if(lines.length===1&&/^\d+[.)]\s+/.test(lines[0])){
+   output.push('<h2 class="novel-section-heading">'+renderInlineMarkdown(lines[0].replace(/^\d+[.)]\s+/,""))+'</h2>');continue;
+  }
+  if(lines.every(line=>/^>\s?/.test(line))){
+   output.push('<blockquote class="novel-epigraph">'+lines.map(line=>renderInlineMarkdown(line.replace(/^>\s?/,""))).join("<br>")+'</blockquote>');continue;
+  }
+  if(lines.length===1&&/^«[“"]?[\s\S]+[”"]?»$/.test(lines[0])){
+   const quote=lines[0].replace(/^«[“"]?/,"").replace(/[”"]?»$/,"");
+   output.push('<blockquote class="novel-epigraph">'+renderInlineMarkdown(quote)+'</blockquote>');continue;
+  }
+  if(lines.every(line=>/^[-*]\s/.test(line))){
+   output.push('<ul class="novel-list">'+lines.map(line=>'<li>'+renderInlineMarkdown(line.replace(/^[-*]\s/,""))+'</li>').join("")+'</ul>');continue;
+  }
+  const speakerOnly=value.match(/^([A-Z][A-Za-z .'-]{1,34})(?:\s+\((?:thinking|quietly|softly|angrily|happily|sadly|whispering|shouting)[^)]*\))?$/i);
+  const nextBlock=blocks[i+1]?.trim()||"";
+  if(speakerOnly&&/^[“"‘'].+[”"’']$/.test(nextBlock)){
+   const speaker=speakerOnly[1].trim();
+   const thought=/thinking|thought|inner voice/i.test(value);
+   output.push('<p class="novel-dialogue'+(thought?' is-thought':'')+'"><span class="dialogue-speaker">'+renderInlineMarkdown(speaker)+'</span><span class="dialogue-text">'+renderInlineMarkdown(nextBlock)+'</span></p>');
+   i++;continue;
+  }
   const dialogue=lines.map(line=>{
    const match=line.match(/^\*\*([^*]+):\*\*\s*(.*)$/)||line.match(/^([A-Z][A-Za-z .'-]{1,34}):\s+(.+)$/);
    if(!match)return null;
    const speaker=match[1].trim(),thought=/thinking|thought|inner voice/i.test(speaker);
-   return '<p class="novel-dialogue'+(thought?' is-thought':'')+'"><span class="dialogue-speaker">'+renderInlineMarkdown(speaker)+'</span><span class="dialogue-text">'+renderInlineMarkdown(match[2])+'</span></p>';
+   return '<p class="novel-dialogue'+(thought?' is-thought':'')+'"><span class="dialogue-speaker">'+renderInlineMarkdown(speaker.replace(/\s*\((?:thinking|thought)[^)]*\)/i,""))+'</span><span class="dialogue-text">'+renderInlineMarkdown(match[2])+'</span></p>';
   });
-  if(dialogue.every(Boolean))return dialogue.join("");
-  return '<p class="novel-narration">'+lines.map(renderInlineMarkdown).join(" ")+'</p>';
- }).join("");
+  if(dialogue.every(Boolean)){output.push(dialogue.join(""));continue}
+  output.push('<p class="novel-narration">'+lines.map(renderInlineMarkdown).join(" ")+'</p>');
+ }
+ return output.join("");
+}
+function renderNextEpisodeCard(story,index){
+ const next=story.episodesList[index+1];
+ if(!next)return "";
+ const number=String(index+2).padStart(3,"0");
+ return '<aside class="novel-next-episode" aria-label="Next episode"><span class="novel-next-label">UP NEXT IN THIS STORY</span><h2>Episode '+number+'</h2><p>'+escapeHtml(next.title||"Continue the story")+'</p><button class="novel-next-button" type="button" data-episode="'+(index+1)+'">Continue reading <span aria-hidden="true">→</span></button></aside>';
 }
 function openSharedEpisodeRoute(){const match=location.hash.match(/^#([^/]+)\/(\d+)$/);if(!match)return;let id;try{id=decodeURIComponent(match[1])}catch{return}const episodeIndex=Math.max(0,Number(match[2])-1);if(![...stories,...colorStories].some(story=>story.id===id))return;openStory(id).then(()=>openEpisode(episodeIndex));}
 async function openStory(id){
@@ -281,7 +355,7 @@ async function openEpisode(i){
  try{
   const ep=await getEpisode(story,currentEpisode);
   if(requestId!==episodeRequestId||currentStory?.id!==story.id)return;
-  setReaderMode(story.type);$("#readerLabel").textContent=currentStory.type==="ColorNovel"?"COLORNOVELS VISUAL READER":"NOVELS-TWINES READER";$("#readerContent").classList.toggle("color-reader",currentStory.type==="ColorNovel");const episodeNumber=String(ep.episode||currentEpisode+1).padStart(3,"0");const episodeTitle=ep.title||"Untitled Episode";const chapterHeading="Episode "+episodeNumber+": "+episodeTitle;const cleanBody=cleanEpisodeBody(ep.body);$("#readerContent").innerHTML='<header class="novel-chapter-opening"><div class="chapter-series">'+escapeHtml(story.title)+'</div><div class="chapter-kicker">NOVELS-TWINES · EPISODE '+episodeNumber+'</div><h1>'+escapeHtml(chapterHeading)+'</h1>'+(ep.summary?'<p class="chapter-deck">'+escapeHtml(ep.summary)+'</p>':"")+'<div class="chapter-opening-rule" aria-hidden="true"></div></header><div class="novel-chapter-body">'+renderMarkdown(cleanBody,currentStory)+'</div>';
+  setReaderMode(story.type);$("#readerLabel").textContent=currentStory.type==="ColorNovel"?"COLORNOVELS VISUAL READER":"NOVELS-TWINES READER";$("#readerContent").classList.toggle("color-reader",currentStory.type==="ColorNovel");const episodeNumber=String(ep.episode||currentEpisode+1).padStart(3,"0");const episodeTitle=ep.title||"Untitled Episode";const chapterHeading="Episode "+episodeNumber+": "+episodeTitle;const cleanBody=cleanEpisodeBody(ep.body);$("#readerContent").innerHTML='<header class="novel-chapter-opening"><div class="chapter-series">'+escapeHtml(story.title)+'</div><div class="chapter-kicker">NOVELS-TWINES · EPISODE '+episodeNumber+'</div><h1>'+escapeHtml(chapterHeading)+'</h1>'+(ep.summary?'<p class="chapter-deck">'+escapeHtml(ep.summary)+'</p>':"")+'<div class="chapter-opening-rule" aria-hidden="true"></div></header><div class="novel-chapter-body">'+renderMarkdown(cleanBody,currentStory)+renderNextEpisodeCard(currentStory,currentEpisode)+'</div>';
   $("#episodePosition").textContent='Episode '+episodeNumber+' of '+String(currentStory.episodesList.length).padStart(3,"0");
   const wordCount=(ep.body.match(/\b[\w’'-]+\b/g)||[]).length;const readingMinutes=Math.max(1,Math.ceil(wordCount/220));$("#readerMeta").textContent=wordCount.toLocaleString()+" words · about "+readingMinutes+" min read";
   const saved=getReadingProgress(story.id);const initialProgress=saved&&saved.episodeIndex===currentEpisode?saved.scrollPercent:0;
