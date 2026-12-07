@@ -669,3 +669,25 @@ button,select,input{max-width:100%}
  .novel-chapter-body .novel-narration{margin-bottom:18px;line-height:1.88}
  .novel-chapter-body .novel-dialogue{margin-bottom:16px;line-height:1.82}
 }
+
+
+/* Front-end completion: collection controls, reader states and accessible motion */
+.color-catalog-tools{max-width:1080px}
+.color-catalog-tools .search-box{min-height:46px}
+.color-catalog-tools select{min-height:46px}
+.reader-progress-track{overflow:hidden}
+.reader-progress-track span{display:block;height:100%;width:0;transition:width .12s linear}
+.reader-tool-button[aria-pressed="true"]{border-color:var(--gold);color:var(--gold);background:var(--soft-panel)}
+.reader-tool-button:disabled,.reader-controls button:disabled{opacity:.45;cursor:not-allowed}
+.novel-card[aria-disabled="true"]{opacity:.65;cursor:default}
+#page-reader .reader-paper{scroll-margin-top:24px}
+#page-reader .novel-chapter-body{overflow-wrap:anywhere}
+#page-reader .story-artwork-page{margin:2.4em 0;text-align:center}
+#page-reader .story-artwork-page img{display:block;max-width:100%;height:auto;margin:0 auto;object-fit:contain}
+#page-reader .story-artwork-page figcaption{margin-top:12px;color:var(--reader-muted);font-size:.78em;font-style:italic}
+#page-reader .novel-list{padding-left:1.5em;line-height:1.85}
+#page-reader .novel-list li{padding-left:.35em;margin:.35em 0}
+#page-reader .novel-narration{overflow-wrap:break-word}
+.catalog-tools input:focus-visible{outline-offset:2px}
+@media(max-width:800px){.color-catalog-tools{margin-inline:20px;padding:0}.color-catalog-tools .search-box{flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
