@@ -245,7 +245,7 @@ function cleanEpisodeBody(source){
 function renderMarkdown(source,story){
  const blocks=String(source||"").trim().split(/\n{2,}/);
  const output=[];
- const isTableRow=value=>value.includes("|")&&value.split("|").length>=3;
+ const isTableRow=value=>value.includes("|")&&value.split("|").length>=2;
  const tableCells=value=>value.split("|").map(cell=>cell.trim().replace(/^\*+|\*+$/g,"")).filter((cell,index,all)=>!(index===0&&cell==="")&&!(index===all.length-1&&cell===""));
  for(let i=0;i<blocks.length;i++){
   const value=blocks[i].trim();
