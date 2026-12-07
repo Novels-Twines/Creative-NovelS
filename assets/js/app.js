@@ -229,13 +229,17 @@ function cleanEpisodeBody(source){
  for(let index=0;index<blocks.length;index++){
   const value=blocks[index].trim();
   if(!value||/^[-*_]{3,}$/.test(value))continue;
-  if(nextTeaser.test(value)){skippingLegacyTeaser=true;continue}
+  const normalizedTitle=value.replace(/^#{1,6}\s*/,"").replace(/^\*{1,2}/,"").replace(/\*{1,2}$/,"").trim();
+  if(/^Next Episode Preview$/i.test(normalizedTitle)){skippingLegacyTeaser=true;continue}
+  if(nextTeaser.test(normalizedTitle)){skippingLegacyTeaser=true;continue}
   if(skippingLegacyTeaser){
    if(/^\*{0,4}\s*Story Continuity\s*\*{0,4}$/i.test(value)){
     skippingLegacyTeaser=false;cleaned.push("Story Continuity");continue;
    }
    continue;
   }
+  if(/^\*{0,2}Next Episode\*{0,2}\s*:/i.test(value))continue;
+  if(/^\*{0,2}Final Quote\*{0,2}\s*:/i.test(value))continue;
   if(index===0&&(/^(?:#{1,3}\s*)?(?:Episode|Chapter)\s+\d+\s*[–—:-]/i.test(value)))continue;
   if(/^(?:\*\*)?(?:Genre|Main Characters|Featured Vehicle|Vehicle|Chapter Theme|Episode Theme|Route|Next Destination|Previous Destination|Location|Episode Route)(?:\*\*)?:/i.test(value))continue;
   if(value.split("\n").every(line=>/^\*\*(?:Genre|Main Characters|Featured Vehicle|Vehicle|Chapter Theme|Episode Theme|Route|Next Destination|Previous Destination|Location|Episode Route):\*\*/i.test(line.trim())))continue;
@@ -286,6 +290,11 @@ function renderMarkdown(source,story){
    output.push('<figure class="story-artwork-page"><img src="'+escapeHtml(src)+'" alt="'+alt+'" loading="lazy"><figcaption>'+alt+'</figcaption></figure>');continue;
   }
   const lines=value.split("\n").map(line=>line.trim()).filter(Boolean);
+  if(/^\*\*ON-SCREEN TEXT:\*\*$/i.test(value)&&blocks[i+1]){
+   const caption=blocks[i+1].trim().replace(/^\*+|\*+$/g,"");
+   output.push('<div class="novel-screen-caption"><span>ON-SCREEN TEXT</span><p>'+renderInlineMarkdown(caption)+'</p></div>');
+   i++;continue;
+  }
   if(lines.every(line=>/^#{1,3}\s/.test(line))){
    output.push(lines.map(line=>{const n=line.match(/^(#{1,3})\s(.*)$/);return n?'<h'+n[1].length+' class="novel-section-heading">'+renderInlineMarkdown(n[2])+'</h'+n[1].length+'>':""}).join(""));continue;
   }
