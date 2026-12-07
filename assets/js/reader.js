@@ -33,3 +33,7 @@ export function getReadingProgress(storyId){return readStore(PROGRESS_KEY,{})[st
 export function saveReadingProgress(storyId,episodeIndex,scrollPercent=0){const all=readStore(PROGRESS_KEY,{});all[storyId]={episodeIndex,scrollPercent:Math.max(0,Math.min(100,Math.round(scrollPercent))),updatedAt:new Date().toISOString()};writeStore(PROGRESS_KEY,all)}
 export function isEpisodeBookmarked(storyId,episodeIndex){return readStore(BOOKMARK_KEY,[]).some(item=>item.storyId===storyId&&item.episodeIndex===episodeIndex)}
 export function toggleEpisodeBookmark(storyId,episodeIndex,title){const all=readStore(BOOKMARK_KEY,[]);const index=all.findIndex(item=>item.storyId===storyId&&item.episodeIndex===episodeIndex);if(index>=0)all.splice(index,1);else all.push({storyId,episodeIndex,title,createdAt:new Date().toISOString()});writeStore(BOOKMARK_KEY,all);return index<0}
+
+export function getAllReadingProgress(){return readStore(PROGRESS_KEY,{})}
+export function getAllEpisodeBookmarks(){return readStore(BOOKMARK_KEY,[])}
+export function clearReadingProgress(storyId){const all=readStore(PROGRESS_KEY,{});delete all[storyId];writeStore(PROGRESS_KEY,all)}

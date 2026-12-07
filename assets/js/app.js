@@ -1,5 +1,5 @@
 import { initTheme } from "./theme.js";
-import { initReaderControls, setReaderMode, getReadingProgress, saveReadingProgress, isEpisodeBookmarked, toggleEpisodeBookmark } from "./reader.js";
+import { initReaderControls, setReaderMode, getReadingProgress, saveReadingProgress, isEpisodeBookmarked, toggleEpisodeBookmark, getAllReadingProgress, getAllEpisodeBookmarks, clearReadingProgress } from "./reader.js";
 import { loadCharacters } from "./characters.js";
 import { loadUpcoming } from "./upcoming.js";
 
@@ -53,7 +53,7 @@ async function loadLibrary(){
   const catalog=await fetchJson("catalog/index.json");
   const [novelItems,colorItems]=await Promise.all([loadGroup(catalog.novels,"Novel"),loadGroup(catalog.colorNovels,"ColorNovel")]);
   stories=novelItems;colorStories=colorItems;
-  render();
+  render();renderMyLibrary();openSharedEpisodeRoute();
   novelStatus.textContent=stories.length?"Showing approved, published novels from the content repository.": "No published novels yet. Approved stories will appear here when they are added to the public catalogue.";
   colorStatus.textContent=colorStories.length?"Showing approved, published ColorNovels from the content repository.":"No published ColorNovels yet. Approved collections will appear here when they are added to the public catalogue.";
  }catch(error){
@@ -68,13 +68,15 @@ async function loadLibrary(){
    retry.type="button";retry.className="outline-button";retry.textContent="Retry";
    retry.addEventListener("click",loadLibrary);status.appendChild(retry);
   }
-  $("#resultCount").textContent="Library unavailable";
+  $("#resultCount").textContent="Library unavailable";\n  renderMyLibrary();
  }
 }
 function coverMarkup(s){return s.cover?'<img class="cover-image" src="'+escapeHtml(CONTENT_BASE+contentPath(s.cover))+'" alt="Cover of '+escapeHtml(s.title)+'" loading="lazy" onerror="this.parentElement.classList.remove(\'has-cover\');this.remove()">':""}
 function card(s){const index=(s.type==="ColorNovel"?colorStories:stories).indexOf(s)+1;const colorClass=s.type==="ColorNovel"?" color-novel-card":"";return '<article class="novel-card'+colorClass+'" data-story="'+escapeHtml(s.id)+'" tabindex="0" role="button" aria-label="Open '+escapeHtml(s.title)+'"><div class="cover-art tone-'+s.tone+(s.cover?' has-cover':'')+'">'+coverMarkup(s)+'<span class="cover-index">NT / '+String(index).padStart(2,"0")+'</span><span class="cover-glyph">'+escapeHtml(s.glyph)+'</span><span class="cover-kind">'+escapeHtml(s.type.toUpperCase())+'</span></div><div class="card-body"><div class="card-meta"><span>'+escapeHtml(s.genres.join(", "))+'</span><span>'+(s.type==="ColorNovel"?"ILLUSTRATED STORY":"SERIAL STORY")+'</span></div><h3>'+escapeHtml(s.title)+'</h3><div class="card-author">by '+escapeHtml(s.author)+'</div><div class="card-bottom"><span>'+s.episodes+' episode'+(s.episodes===1?"":"s")+'</span><span class="status-tag">'+escapeHtml(s.updated)+'</span></div></div></article>'}
 function filtered(){const q=$("#novelSearch").value.toLowerCase(),g=$("#genreFilter").value;return stories.filter(s=>(g==="all"||s.genres.includes(g))&&[s.title,s.author,...s.genres].join(" ").toLowerCase().includes(q)).sort((a,b)=>$("#sortFilter").value==="az"?a.title.localeCompare(b.title):0)}
+function renderSiteStats(){$("#statNovelCount").textContent=String(stories.length).padStart(2,"0");$("#statEpisodeCount").textContent=String([...stories,...colorStories].reduce((sum,story)=>sum+story.episodesList.length,0));$("#statColorCount").textContent=String(colorStories.length).padStart(2,"0");}
 function render(){
+ renderSiteStats();
  const genreFilter=$("#genreFilter");
  const selectedGenre=genreFilter.value;
  const availableGenres=[...new Set(stories.flatMap(story=>story.genres))].sort((a,b)=>a.localeCompare(b));
@@ -105,6 +107,15 @@ function render(){
  $("#latestEpisodesGrid").hidden=recentEpisodes.length===0;
  $("#latestEpisodesGrid").innerHTML=recentEpisodes.length?recentEpisodes.map(item=>'<button class="latest-episode-card" type="button" data-story="'+escapeHtml(item.story.id)+'" data-open-episode="'+item.index+'"><span class="episode-card-mark">'+escapeHtml(item.story.glyph)+'</span><span class="episode-card-copy"><small>'+escapeHtml(item.story.title)+'</small><strong>'+escapeHtml(item.episode.title||("Episode "+(item.index+1)))+'</strong><span>Read episode <span aria-hidden="true">→</span></span></span></button>').join(""):'<div class="empty-state"><strong>New chapters will appear here</strong>Published episodes from the library will be featured in this section.</div>';
  $("#resultCount").textContent=matches.length+" stories";
+}
+function renderMyLibrary(){
+ const host=$("#myLibraryContent");if(!host)return;
+ const progress=getAllReadingProgress(),bookmarks=getAllEpisodeBookmarks();
+ const progressItems=Object.entries(progress).map(([id,value])=>({story:[...stories,...colorStories].find(s=>s.id===id),id,...value})).filter(item=>item.story);
+ const bookmarkItems=bookmarks.map(item=>({...item,story:[...stories,...colorStories].find(s=>s.id===item.storyId)})).filter(item=>item.story&&item.story.episodesList[item.episodeIndex]);
+ const progressHtml=progressItems.length?progressItems.sort((a,b)=>(b.updatedAt||"").localeCompare(a.updatedAt||"")).map(item=>'<article class="library-item"><div class="library-item-copy"><small>'+escapeHtml(item.story.title)+'</small><strong>'+escapeHtml(item.story.episodesList[item.episodeIndex]?.title||"Episode "+(item.episodeIndex+1))+'</strong><span>Episode '+(item.episodeIndex+1)+' of '+item.story.episodesList.length+' · '+(item.scrollPercent||0)+'% through</span></div><button class="primary-button" type="button" data-library-resume="'+escapeHtml(item.id)+'" data-episode-index="'+item.episodeIndex+'">Continue →</button><button class="library-remove" type="button" data-library-clear="'+escapeHtml(item.id)+'" aria-label="Remove reading progress for '+escapeHtml(item.story.title)+'">Remove</button></article>').join(""):'<div class="empty-state"><strong>Your reading journey starts here</strong>Open a novel and your latest reading position will be saved on this device.</div>';
+ const bookmarkHtml=bookmarkItems.length?bookmarkItems.map(item=>'<article class="library-item"><div class="library-item-copy"><small>'+escapeHtml(item.story.title)+'</small><strong>'+escapeHtml(item.title||"Episode "+(item.episodeIndex+1))+'</strong><span>Saved episode bookmark</span></div><button class="outline-button" type="button" data-library-bookmark="'+escapeHtml(item.storyId)+'" data-episode-index="'+item.episodeIndex+'">Open →</button><button class="library-remove" type="button" data-library-unbookmark="'+escapeHtml(item.storyId)+'" data-episode-index="'+item.episodeIndex+'" aria-label="Remove bookmark">Remove</button></article>').join(""):'<div class="empty-state"><strong>No bookmarked episodes yet</strong>Use the bookmark control while reading to save an episode for later.</div>';
+ host.innerHTML='<section class="library-section"><div class="section-heading"><div><div class="eyebrow">PICK UP WHERE YOU LEFT OFF</div><h2>Reading progress</h2></div><span class="section-note">Saved in this browser</span></div><div class="library-list">'+progressHtml+'</div></section><section class="library-section"><div class="section-heading"><div><div class="eyebrow">YOUR PERSONAL COLLECTION</div><h2>Bookmarked episodes</h2></div><span class="section-note">'+bookmarkItems.length+' saved</span></div><div class="library-list">'+bookmarkHtml+'</div></section><p class="library-privacy-note">Your reading history and bookmarks are stored locally in this browser. They are not uploaded to an account or shared across devices. Clearing browser site data will remove them.</p>';
 }
 function renderCharacterCard(character){
  const image=character.image?'<img src="'+escapeHtml(CONTENT_BASE+contentPath(character.image))+'" alt="" loading="lazy">':'<span class="character-avatar-mark">'+escapeHtml((character.name||"?").slice(0,1).toUpperCase())+'</span>';
@@ -137,7 +148,7 @@ async function loadPublicExtras(){
   upcomingStories=await loadUpcoming(fetchJson);
   upcomingStatus.textContent=upcomingStories.length?"Showing approved and published upcoming-story announcements.":"No approved upcoming-story announcements are available yet.";
  }catch(error){upcomingStories=[];upcomingStatus.textContent="Upcoming announcements are not available yet.";console.info("Optional upcoming catalogue unavailable:",error)}
- renderPublicExtras();
+ renderPublicExtras();renderMyLibrary();
 }
 function openCharacter(id){
  const character=characters.find(item=>item.id===id);if(!character)return;
@@ -146,7 +157,7 @@ function openCharacter(id){
  $("#characterProfile").innerHTML='<div class="character-profile-art">'+image+'</div><div class="character-profile-copy"><div class="eyebrow">CHARACTER PROFILE</div><h1>'+escapeHtml(character.name)+'</h1><div class="character-role">'+escapeHtml(character.role||"Story character")+'</div><p>'+escapeHtml(character.introduction||"A character in the Novels-Twines story collection.")+'</p><div class="character-related"><small>FEATURED IN</small><strong>'+escapeHtml(novel?novel.title:"A published Novels-Twines story")+'</strong>'+(novel?'<button class="primary-button" type="button" data-story="'+escapeHtml(novel.id)+'">Explore this novel →</button>':'')+'</div></div>';
  go("character-detail");
 }
-function go(p){const target=$("#page-"+p);if(!target)return;document.querySelectorAll(".page").forEach(x=>{x.classList.remove("active");x.setAttribute("aria-hidden","true")});target.classList.add("active");target.setAttribute("aria-hidden","false");document.querySelectorAll(".nav-link").forEach(x=>{const active=x.dataset.page===(p==="character-detail"?"characters":p);x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});$("#mainNav").classList.remove("open");$("#mobileMenu").setAttribute("aria-expanded","false");window.scrollTo({top:0,behavior:"smooth"})}
+function go(p){const target=$("#page-"+p);if(!target)return;if(p!=="reader"&&location.hash)history.replaceState(null,"",location.pathname+location.search);document.querySelectorAll(".page").forEach(x=>{x.classList.remove("active");x.setAttribute("aria-hidden","true")});target.classList.add("active");target.setAttribute("aria-hidden","false");document.querySelectorAll(".nav-link").forEach(x=>{const active=x.dataset.page===(p==="character-detail"?"characters":p);x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});$("#mainNav").classList.remove("open");$("#mobileMenu").setAttribute("aria-expanded","false");window.scrollTo({top:0,behavior:"smooth"})}
 function getEpisodePath(story,index){return story.episodesList[index].file}
 async function getEpisode(story,index){
  const path=getEpisodePath(story,index);
@@ -167,6 +178,7 @@ function renderMarkdown(source,story){
   return "<p>"+lines.join("<br>")+"</p>";
  }).join("");
 }
+function openSharedEpisodeRoute(){const match=location.hash.match(/^#([^/]+)\/(\d+)$/);if(!match)return;let id;try{id=decodeURIComponent(match[1])}catch{return}const episodeIndex=Math.max(0,Number(match[2])-1);if(![...stories,...colorStories].some(story=>story.id===id))return;openStory(id).then(()=>openEpisode(episodeIndex));}
 async function openStory(id){
  currentStory=[...stories,...colorStories].find(s=>s.id===id);
  if(!currentStory)return;
@@ -182,11 +194,13 @@ async function openStory(id){
 async function openEpisode(i){
  if(!currentStory||!currentStory.episodesList[i])return;
  currentEpisode=Math.max(0,Math.min(i,currentStory.episodesList.length-1));
+ history.replaceState(null,"","#"+encodeURIComponent(currentStory.id)+"/"+(currentEpisode+1));
  $("#readerContent").innerHTML='<p class="reader-loading">Loading episode…</p>';$("#episodePosition").textContent="Loading…";go("reader");
  try{
   const ep=await getEpisode(currentStory,currentEpisode);
   setReaderMode(currentStory.type);$("#readerLabel").textContent=currentStory.type==="ColorNovel"?"COLORNOVELS VISUAL READER":"NOVELS-TWINES READER";$("#readerContent").classList.toggle("color-reader",currentStory.type==="ColorNovel");$("#readerContent").innerHTML='<div class="chapter-kicker">'+escapeHtml(currentStory.title.toUpperCase())+'</div><h1>'+escapeHtml(ep.title||"Episode "+(currentEpisode+1))+'</h1>'+renderMarkdown(ep.body,currentStory);
   $("#episodePosition").textContent='Episode '+(currentEpisode+1)+' of '+currentStory.episodesList.length;
+  const wordCount=(ep.body.match(/\b[\w’'-]+\b/g)||[]).length;const readingMinutes=Math.max(1,Math.ceil(wordCount/220));$("#readerMeta").textContent=wordCount.toLocaleString()+" words · about "+readingMinutes+" min read";
   const saved=getReadingProgress(currentStory.id);const initialProgress=saved&&saved.episodeIndex===currentEpisode?saved.scrollPercent:0;saveReadingProgress(currentStory.id,currentEpisode,initialProgress);updateBookmarkButton();requestAnimationFrame(()=>{const max=document.documentElement.scrollHeight-window.innerHeight;window.scrollTo(0,max>0?max*initialProgress/100:0);updateReaderProgress();});
  }catch(error){
   console.error(error);$("#readerContent").innerHTML='<h1>Episode unavailable</h1><p>The episode could not be loaded. Check your connection and try again.</p><button class="outline-button" type="button" data-episode="'+currentEpisode+'">Retry episode</button>';$("#episodePosition").textContent="Unavailable";
@@ -196,6 +210,7 @@ async function openEpisode(i){
 }
 function updateBookmarkButton(){const button=$("#readerBookmark");if(!button||!currentStory)return;const saved=isEpisodeBookmarked(currentStory.id,currentEpisode);button.setAttribute("aria-pressed",String(saved));button.textContent=saved?"★ Bookmarked":"☆ Bookmark episode";}
 function updateReaderProgress(){const track=$("#readerProgressTrack"),fill=$("#readerProgressFill");if(!track||!fill)return;const reader=$("#page-reader");if(!reader.classList.contains("active"))return;const max=document.documentElement.scrollHeight-window.innerHeight;const percent=max>0?Math.round(window.scrollY/max*100):0;fill.style.width=percent+"%";track.setAttribute("aria-valuenow",String(percent));if(currentStory)saveReadingProgress(currentStory.id,currentEpisode,percent);}
+async function shareCurrentEpisode(){if(!currentStory)return;const title=currentStory.episodesList[currentEpisode]?.title||"Episode "+(currentEpisode+1);const url=location.href.split("#")[0]+"#"+encodeURIComponent(currentStory.id)+"/"+(currentEpisode+1);const data={title:currentStory.title+" — "+title,text:"Read "+title+" from "+currentStory.title+" on Novels-Twines.",url};try{if(navigator.share)await navigator.share(data);else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);toast("Episode link copied")}else toast("Sharing is not available in this browser")}catch(error){if(error?.name!=="AbortError")toast("Could not share this episode")}}
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
 document.addEventListener("click",e=>{
  const p=e.target.closest("[data-page]");if(p){e.preventDefault();go(p.dataset.page);return}
@@ -203,6 +218,11 @@ document.addEventListener("click",e=>{
  const character=e.target.closest("[data-character]");if(character){openCharacter(character.dataset.character);return}
  const c=e.target.closest("[data-story]");if(c){if(c.dataset.openEpisode!==undefined){openStory(c.dataset.story).then(()=>openEpisode(Number(c.dataset.openEpisode)));return}openStory(c.dataset.story);return}
  const genre=e.target.closest("[data-genre]");if(genre){$("#genreFilter").value=genre.dataset.genre;render();go("novels");return}
+ const share=e.target.closest("#readerShare");if(share){shareCurrentEpisode();return}
+ const libraryResume=e.target.closest("[data-library-resume]");if(libraryResume){const story=[...stories,...colorStories].find(s=>s.id===libraryResume.dataset.libraryResume);if(story){openStory(story.id).then(()=>openEpisode(Number(libraryResume.dataset.episodeIndex)))}return}
+ const libraryBookmark=e.target.closest("[data-library-bookmark]");if(libraryBookmark){openStory(libraryBookmark.dataset.libraryBookmark).then(()=>openEpisode(Number(libraryBookmark.dataset.episodeIndex)));return}
+ const clearProgress=e.target.closest("[data-library-clear]");if(clearProgress){clearReadingProgress(clearProgress.dataset.libraryClear);renderMyLibrary();toast("Reading progress removed");return}
+ const removeBookmark=e.target.closest("[data-library-unbookmark]");if(removeBookmark){toggleEpisodeBookmark(removeBookmark.dataset.libraryUnbookmark,Number(removeBookmark.dataset.episodeIndex),"");renderMyLibrary();toast("Bookmark removed");return}
  const bookmark=e.target.closest("#readerBookmark");if(bookmark&&currentStory){const saved=toggleEpisodeBookmark(currentStory.id,currentEpisode,currentStory.episodesList[currentEpisode]?.title||"Episode "+(currentEpisode+1));updateBookmarkButton();toast(saved?"Episode bookmarked":"Bookmark removed");return}
  const resume=e.target.closest("[data-resume-reading]");if(resume){openEpisode(Number(resume.dataset.resumeReading));return}
  const ep=e.target.closest("[data-episode]");if(ep)openEpisode(Number(ep.dataset.episode));
@@ -217,6 +237,8 @@ $("#characterBack").addEventListener("click",()=>go("characters"));
 $("#prevEpisode").addEventListener("click",()=>openEpisode(currentEpisode-1));
 $("#nextEpisode").addEventListener("click",()=>currentEpisode===currentStory.episodesList.length-1?go("detail"):openEpisode(currentEpisode+1));
 window.addEventListener("scroll",()=>{if($("#page-reader").classList.contains("active"))updateReaderProgress()},{passive:true});
+ $("#readerShare")?.addEventListener("click",shareCurrentEpisode);
+ document.addEventListener("keydown",e=>{if(!$("#page-reader").classList.contains("active")||e.altKey||e.ctrlKey||e.metaKey||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==="ArrowLeft"&&!$("#prevEpisode").disabled){e.preventDefault();openEpisode(currentEpisode-1)}if(e.key==="ArrowRight"&&!$("#nextEpisode").disabled){e.preventDefault();if(currentEpisode===currentStory.episodesList.length-1)go("detail");else openEpisode(currentEpisode+1)}});
  $("#year").textContent=new Date().getFullYear();
 initTheme();
 initReaderControls();
