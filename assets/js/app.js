@@ -1,5 +1,5 @@
 import { initTheme } from "./theme.js";
-import { initReaderControls, setReaderMode } from "./reader.js";
+import { initReaderControls, setReaderMode, getReadingProgress, saveReadingProgress, isEpisodeBookmarked, toggleEpisodeBookmark } from "./reader.js";
 import { loadCharacters } from "./characters.js";
 import { loadUpcoming } from "./upcoming.js";
 
@@ -173,6 +173,8 @@ async function openStory(id){
  const s=currentStory;
  const cover='<div class="detail-cover cover-art tone-'+s.tone+(s.cover?' has-cover':'')+'">'+coverMarkup(s)+'<span class="cover-glyph">'+escapeHtml(s.glyph)+'</span></div>';
  $("#detailContent").innerHTML=cover+'<div class="detail-copy"><div class="eyebrow">'+escapeHtml(s.type.toUpperCase())+' / '+escapeHtml(s.genres.join(", ").toUpperCase())+'</div><h1>'+escapeHtml(s.title)+'</h1><div class="card-author">Written by '+escapeHtml(s.author)+' · '+s.episodes+' episodes</div><p class="description">'+escapeHtml(s.description)+'</p><div class="detail-tags">'+s.genres.map(g=>'<span>'+escapeHtml(g)+'</span>').join("")+'<span>'+escapeHtml(s.type)+'</span><span>Novels-Twines</span></div><h2>Episodes</h2><div class="episode-list">'+(s.episodesList.length?s.episodesList.map((ep,i)=>'<button class="episode-row" data-episode="'+i+'"><span>Episode '+String(i+1).padStart(2,"0")+' — '+escapeHtml(ep.id)+'</span><small>Read →</small></button>').join(""):'<p class="description">No published episodes are available yet.</p>')+'</div></div>';
+ const savedProgress=getReadingProgress(s.id);
+ if(savedProgress&&s.episodesList[savedProgress.episodeIndex]){const resume=s.episodesList[savedProgress.episodeIndex];const resumeButton=document.createElement("button");resumeButton.type="button";resumeButton.className="resume-reading-button";resumeButton.dataset.resumeReading=String(savedProgress.episodeIndex);resumeButton.textContent="Continue reading · "+(resume.title||"Episode "+(savedProgress.episodeIndex+1))+(savedProgress.scrollPercent>0?" · "+savedProgress.scrollPercent+"% read":"");$("#detailContent").querySelector(".detail-copy").insertBefore(resumeButton,$("#detailContent").querySelector(".episode-list"));}
  $("#detailBack").dataset.go=s.type==="ColorNovel"?"color":"novels";
  go("detail");
  for(let i=0;i<s.episodesList.length;i++){try{const ep=await getEpisode(s,i);const row=$("#detailContent").querySelector('[data-episode="'+i+'"]');if(row)row.querySelector("span").textContent="Episode "+String(i+1).padStart(2,"0")+" — "+(ep.title||ep.id)}catch(err){console.warn(err)}}
@@ -185,12 +187,15 @@ async function openEpisode(i){
   const ep=await getEpisode(currentStory,currentEpisode);
   setReaderMode(currentStory.type);$("#readerLabel").textContent=currentStory.type==="ColorNovel"?"COLORNOVELS VISUAL READER":"NOVELS-TWINES READER";$("#readerContent").classList.toggle("color-reader",currentStory.type==="ColorNovel");$("#readerContent").innerHTML='<div class="chapter-kicker">'+escapeHtml(currentStory.title.toUpperCase())+'</div><h1>'+escapeHtml(ep.title||"Episode "+(currentEpisode+1))+'</h1>'+renderMarkdown(ep.body,currentStory);
   $("#episodePosition").textContent='Episode '+(currentEpisode+1)+' of '+currentStory.episodesList.length;
+  const saved=getReadingProgress(currentStory.id);const initialProgress=saved&&saved.episodeIndex===currentEpisode?saved.scrollPercent:0;saveReadingProgress(currentStory.id,currentEpisode,initialProgress);updateBookmarkButton();requestAnimationFrame(()=>{const max=document.documentElement.scrollHeight-window.innerHeight;window.scrollTo(0,max>0?max*initialProgress/100:0);updateReaderProgress();});
  }catch(error){
   console.error(error);$("#readerContent").innerHTML='<h1>Episode unavailable</h1><p>The episode could not be loaded. Check your connection and try again.</p><button class="outline-button" type="button" data-episode="'+currentEpisode+'">Retry episode</button>';$("#episodePosition").textContent="Unavailable";
  }
  $("#prevEpisode").disabled=currentEpisode===0;
  $("#nextEpisode").textContent=currentEpisode===currentStory.episodesList.length-1?"Back to novel":"Next episode →";
 }
+function updateBookmarkButton(){const button=$("#readerBookmark");if(!button||!currentStory)return;const saved=isEpisodeBookmarked(currentStory.id,currentEpisode);button.setAttribute("aria-pressed",String(saved));button.textContent=saved?"★ Bookmarked":"☆ Bookmark episode";}
+function updateReaderProgress(){const track=$("#readerProgressTrack"),fill=$("#readerProgressFill");if(!track||!fill)return;const reader=$("#page-reader");if(!reader.classList.contains("active"))return;const max=document.documentElement.scrollHeight-window.innerHeight;const percent=max>0?Math.round(window.scrollY/max*100):0;fill.style.width=percent+"%";track.setAttribute("aria-valuenow",String(percent));if(currentStory)saveReadingProgress(currentStory.id,currentEpisode,percent);}
 function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2200)}
 document.addEventListener("click",e=>{
  const p=e.target.closest("[data-page]");if(p){e.preventDefault();go(p.dataset.page);return}
@@ -198,6 +203,8 @@ document.addEventListener("click",e=>{
  const character=e.target.closest("[data-character]");if(character){openCharacter(character.dataset.character);return}
  const c=e.target.closest("[data-story]");if(c){if(c.dataset.openEpisode!==undefined){openStory(c.dataset.story).then(()=>openEpisode(Number(c.dataset.openEpisode)));return}openStory(c.dataset.story);return}
  const genre=e.target.closest("[data-genre]");if(genre){$("#genreFilter").value=genre.dataset.genre;render();go("novels");return}
+ const bookmark=e.target.closest("#readerBookmark");if(bookmark&&currentStory){const saved=toggleEpisodeBookmark(currentStory.id,currentEpisode,currentStory.episodesList[currentEpisode]?.title||"Episode "+(currentEpisode+1));updateBookmarkButton();toast(saved?"Episode bookmarked":"Bookmark removed");return}
+ const resume=e.target.closest("[data-resume-reading]");if(resume){openEpisode(Number(resume.dataset.resumeReading));return}
  const ep=e.target.closest("[data-episode]");if(ep)openEpisode(Number(ep.dataset.episode));
 });
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.matches("[data-story]")){e.preventDefault();e.target.click()}});
@@ -209,7 +216,8 @@ $("#readerBack").addEventListener("click",()=>go("detail"));
 $("#characterBack").addEventListener("click",()=>go("characters"));
 $("#prevEpisode").addEventListener("click",()=>openEpisode(currentEpisode-1));
 $("#nextEpisode").addEventListener("click",()=>currentEpisode===currentStory.episodesList.length-1?go("detail"):openEpisode(currentEpisode+1));
-$("#year").textContent=new Date().getFullYear();
+window.addEventListener("scroll",()=>{if($("#page-reader").classList.contains("active"))updateReaderProgress()},{passive:true});
+ $("#year").textContent=new Date().getFullYear();
 initTheme();
 initReaderControls();
 document.querySelectorAll(".page").forEach(x=>x.setAttribute("aria-hidden",String(!x.classList.contains("active"))));
