@@ -739,3 +739,11 @@ button,select,input{max-width:100%}
  .novel-next-episode{margin-top:2.7em}
  .novel-next-episode h2{font-size:22px}
 }
+.novel-screen-caption{
+ margin:2em auto;padding:18px 20px;max-width:620px;text-align:center;
+ border-block:1px solid rgba(152,99,77,.3);background:rgba(152,99,77,.055);
+}
+.novel-screen-caption span{display:block;margin-bottom:8px;color:var(--reader-accent);font:700 8px/1.5 var(--font-body);letter-spacing:2px}
+.novel-screen-caption p{margin:0;color:var(--reader-text);font:italic 16px/1.65 var(--font-book-display)}
+.reader-paper.reader-night .novel-screen-caption{border-color:rgba(214,173,130,.28);background:rgba(214,173,130,.06)}
+@media(max-width:600px){.novel-screen-caption{margin:1.5em auto;padding:14px}.novel-screen-caption p{font-size:15px}}
