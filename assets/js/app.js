@@ -53,7 +53,7 @@ async function loadLibrary(){
   const catalog=await fetchJson("catalog/index.json");
   const [novelItems,colorItems]=await Promise.all([loadGroup(catalog.novels,"Novel"),loadGroup(catalog.colorNovels,"ColorNovel")]);
   stories=novelItems;colorStories=colorItems;
-  render();renderMyLibrary();
+  render();renderMyLibrary();openSharedEpisodeRoute();
   novelStatus.textContent=stories.length?"Showing approved, published novels from the content repository.": "No published novels yet. Approved stories will appear here when they are added to the public catalogue.";
   colorStatus.textContent=colorStories.length?"Showing approved, published ColorNovels from the content repository.":"No published ColorNovels yet. Approved collections will appear here when they are added to the public catalogue.";
  }catch(error){
@@ -155,7 +155,7 @@ function openCharacter(id){
  $("#characterProfile").innerHTML='<div class="character-profile-art">'+image+'</div><div class="character-profile-copy"><div class="eyebrow">CHARACTER PROFILE</div><h1>'+escapeHtml(character.name)+'</h1><div class="character-role">'+escapeHtml(character.role||"Story character")+'</div><p>'+escapeHtml(character.introduction||"A character in the Novels-Twines story collection.")+'</p><div class="character-related"><small>FEATURED IN</small><strong>'+escapeHtml(novel?novel.title:"A published Novels-Twines story")+'</strong>'+(novel?'<button class="primary-button" type="button" data-story="'+escapeHtml(novel.id)+'">Explore this novel →</button>':'')+'</div></div>';
  go("character-detail");
 }
-function go(p){const target=$("#page-"+p);if(!target)return;document.querySelectorAll(".page").forEach(x=>{x.classList.remove("active");x.setAttribute("aria-hidden","true")});target.classList.add("active");target.setAttribute("aria-hidden","false");document.querySelectorAll(".nav-link").forEach(x=>{const active=x.dataset.page===(p==="character-detail"?"characters":p);x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});$("#mainNav").classList.remove("open");$("#mobileMenu").setAttribute("aria-expanded","false");window.scrollTo({top:0,behavior:"smooth"})}
+function go(p){const target=$("#page-"+p);if(!target)return;if(p!=="reader"&&location.hash)history.replaceState(null,"",location.pathname+location.search);document.querySelectorAll(".page").forEach(x=>{x.classList.remove("active");x.setAttribute("aria-hidden","true")});target.classList.add("active");target.setAttribute("aria-hidden","false");document.querySelectorAll(".nav-link").forEach(x=>{const active=x.dataset.page===(p==="character-detail"?"characters":p);x.classList.toggle("active",active);if(active)x.setAttribute("aria-current","page");else x.removeAttribute("aria-current")});$("#mainNav").classList.remove("open");$("#mobileMenu").setAttribute("aria-expanded","false");window.scrollTo({top:0,behavior:"smooth"})}
 function getEpisodePath(story,index){return story.episodesList[index].file}
 async function getEpisode(story,index){
  const path=getEpisodePath(story,index);
@@ -176,6 +176,7 @@ function renderMarkdown(source,story){
   return "<p>"+lines.join("<br>")+"</p>";
  }).join("");
 }
+function openSharedEpisodeRoute(){const match=location.hash.match(/^#([^/]+)\/(\d+)$/);if(!match)return;let id;try{id=decodeURIComponent(match[1])}catch{return}const episodeIndex=Math.max(0,Number(match[2])-1);if(![...stories,...colorStories].some(story=>story.id===id))return;openStory(id).then(()=>openEpisode(episodeIndex));}
 async function openStory(id){
  currentStory=[...stories,...colorStories].find(s=>s.id===id);
  if(!currentStory)return;
@@ -191,6 +192,7 @@ async function openStory(id){
 async function openEpisode(i){
  if(!currentStory||!currentStory.episodesList[i])return;
  currentEpisode=Math.max(0,Math.min(i,currentStory.episodesList.length-1));
+ history.replaceState(null,"","#"+encodeURIComponent(currentStory.id)+"/"+(currentEpisode+1));
  $("#readerContent").innerHTML='<p class="reader-loading">Loading episode…</p>';$("#episodePosition").textContent="Loading…";go("reader");
  try{
   const ep=await getEpisode(currentStory,currentEpisode);
