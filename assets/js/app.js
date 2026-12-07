@@ -302,7 +302,7 @@ function renderMarkdown(source,story){
   if(lines.every(line=>/^[-*]\s/.test(line))){
    output.push('<ul class="novel-list">'+lines.map(line=>'<li>'+renderInlineMarkdown(line.replace(/^[-*]\s/,""))+'</li>').join("")+'</ul>');continue;
   }
-  const speakerOnly=value.match(/^([A-Z][A-Za-z .'-]{1,34})(?:\s+\((?:thinking|quietly|softly|angrily|happily|sadly|whispering|shouting)[^)]*\))?$/i);
+  const speakerOnly=value.match(/^([A-Z][A-Za-z .'-]{1,34})(?:\s+\((?:thinking|quietly|softly|angrily|happily|sadly|whispering|shouting)[^)]*\))?:?$/i);
   const nextBlock=blocks[i+1]?.trim()||"";
   if(speakerOnly&&/^[“"‘'].+[”"’']$/.test(nextBlock)){
    const speaker=speakerOnly[1].trim();
