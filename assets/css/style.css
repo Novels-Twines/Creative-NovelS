@@ -413,3 +413,97 @@ button,select,input{max-width:100%}
 .not-found-page h1{font:700 clamp(30px,5vw,48px)/1.15 var(--font-display);margin:0;color:var(--text)}
 .not-found-page>p:not(.not-found-code){max-width:480px;color:var(--muted);line-height:1.8;font-size:14px}
 .not-found-page .primary-button{text-decoration:none;margin-top:12px}
+
+/* Premium novel-book reading experience */
+:root{
+ --reader-bg:#fbf7ef;
+ --reader-text:#302724;
+ --reader-muted:#645650;
+ --reader-accent:#98634d;
+ --font-book:"Literata",Georgia,serif;
+ --font-book-display:"Cormorant Garamond",Georgia,serif;
+}
+.reader-top{max-width:900px;margin:34px auto 18px;align-items:center}
+.reader-label{font-size:9px;letter-spacing:2.6px}
+.reader-tools{max-width:900px;margin:0 auto 16px;box-shadow:0 8px 28px rgba(0,0,0,.08)}
+.reader-paper{
+ max-width:790px;
+ margin:28px auto 48px;
+ padding:clamp(42px,7vw,82px) clamp(25px,8vw,92px) 90px;
+ min-height:780px;
+ background:var(--reader-bg);
+ color:var(--reader-text);
+ border:1px solid rgba(95,70,55,.13);
+ border-radius:2px;
+ box-shadow:0 22px 65px rgba(0,0,0,.18),0 2px 7px rgba(0,0,0,.08);
+ font-family:var(--font-book);
+ font-size:var(--reader-font-size,19px);
+ line-height:1.95;
+ letter-spacing:.005em;
+}
+.novel-chapter-opening{text-align:center;padding:5px 0 38px;margin:0 0 38px;border-bottom:1px solid rgba(125,92,72,.2)}
+.chapter-series{font:600 11px var(--font-body);letter-spacing:2.7px;text-transform:uppercase;color:var(--reader-muted)}
+.chapter-ornament{margin:22px 0 13px;color:var(--reader-accent);font-size:20px}
+.novel-chapter-opening .chapter-kicker{font:600 10px var(--font-body);letter-spacing:3px;color:var(--reader-accent)}
+.novel-chapter-opening h1{max-width:590px;margin:15px auto 18px;font:600 clamp(36px,5vw,54px)/1.04 var(--font-book-display);letter-spacing:-.02em;color:var(--reader-text)}
+.chapter-deck{max-width:530px;margin:0 auto!important;font:italic 15px/1.8 var(--font-book);color:var(--reader-muted)!important}
+.chapter-opening-rule{width:62px;height:1px;margin:30px auto 0;background:var(--reader-accent);opacity:.65}
+.novel-chapter-body{font-family:var(--font-book);font-size:1em;line-height:1.95;color:var(--reader-text)}
+.novel-chapter-body .novel-narration{margin:0 0 1.22em;text-indent:1.45em;color:var(--reader-text);font:400 1em/1.95 var(--font-book);letter-spacing:.005em}
+.novel-chapter-body .novel-narration:first-child{text-indent:0}
+.novel-chapter-body .novel-narration:first-child::first-letter{float:left;padding:.09em .09em 0 0;color:var(--reader-accent);font:600 3.2em/.82 var(--font-book-display)}
+.novel-section-heading{margin:2.6em 0 1.1em;padding:0 0 .45em;border-bottom:1px solid rgba(125,92,72,.22);color:var(--reader-accent);font:600 30px/1.1 var(--font-book-display);letter-spacing:.005em}
+.novel-chapter-body h3.novel-section-heading{font-size:24px;border:0;margin:1.8em 0 .8em}
+.novel-dialogue{display:grid;grid-template-columns:minmax(72px,auto) minmax(0,1fr);gap:12px;align-items:baseline;margin:0 0 .78em;padding-left:1.2em;font:400 1em/1.8 var(--font-book);color:var(--reader-text)}
+.dialogue-speaker{font:700 .76em/1.5 var(--font-body);letter-spacing:.02em;color:var(--reader-accent)}
+.dialogue-text{min-width:0}
+.novel-dialogue.is-thought{display:block;padding-left:1.2em;border-left:2px solid rgba(152,99,77,.35);font-style:italic;color:var(--reader-muted)}
+.novel-dialogue.is-thought .dialogue-speaker{display:inline;margin-right:8px;font-style:normal}
+.novel-dialogue.is-thought .dialogue-text{font-style:italic}
+.novel-epigraph{max-width:570px;margin:2.2em auto 2.5em;padding:0 20px;border:0;text-align:center;color:var(--reader-accent);font:italic 22px/1.55 var(--font-book-display)}
+.novel-epigraph:before{content:"“";display:block;margin-bottom:5px;font:600 42px/.7 var(--font-book-display);color:var(--reader-accent)}
+.novel-list{margin:1em 0 1.5em;padding-left:1.5em;color:var(--reader-text)}
+.novel-list li{padding-left:.35em;margin:.35em 0}
+.novel-scene-break{display:flex;align-items:center;justify-content:center;gap:12px;margin:2.5em auto;color:var(--reader-accent);font-size:13px}
+.novel-scene-break i{display:block;width:52px;height:1px;background:currentColor;opacity:.55}
+.reader-paper code{padding:.08em .28em;border-radius:3px;background:rgba(100,75,55,.09);font-size:.88em}
+.reader-paper strong{font-weight:700}
+.reader-paper em{font-style:italic}
+.reader-paper.reader-classic{background:#fbf7ef;color:#302724;--reader-accent:#98634d;--reader-muted:#645650}
+.reader-paper.reader-sepia{background:#eee1c9;color:#3c2e24;--reader-accent:#875536;--reader-muted:#715d4c;box-shadow:0 22px 65px rgba(0,0,0,.2)}
+.reader-paper.reader-night{background:#211d1b;color:#e9e0d5;--reader-accent:#d6ad82;--reader-muted:#c1b2a2;box-shadow:0 18px 55px rgba(0,0,0,.32);border-color:rgba(255,255,255,.08)}
+.reader-paper.reader-night .novel-chapter-opening{border-color:rgba(214,173,130,.25)}
+.reader-paper.reader-night .novel-chapter-body .novel-narration{color:#e9e0d5}
+.reader-paper.reader-night .novel-section-heading{border-color:rgba(214,173,130,.24)}
+.reader-paper.reader-night .novel-dialogue{color:#e9e0d5}
+.reader-paper.reader-night .novel-dialogue.is-thought{color:#c1b2a2}
+.reader-paper.reader-night .novel-epigraph{color:#d6ad82}
+.reader-paper.reader-night .chapter-deck{color:#c1b2a2!important}
+.reader-paper.reader-night code{background:rgba(255,255,255,.1)}
+.reader-paper.reader-wide{max-width:960px}
+.reader-paper.color-reader{font-family:var(--font-body)}
+.reader-paper.color-reader .novel-chapter-body .novel-narration{font-family:var(--font-body);text-indent:0}
+.reader-paper.color-reader .novel-chapter-body .novel-narration:first-child::first-letter{float:none;font:inherit;color:inherit}
+.reader-meta{font:500 10px var(--font-body);letter-spacing:.4px}
+.reader-progress-track{max-width:900px}
+.reader-controls{max-width:900px}
+@media(max-width:800px){
+ .reader-paper{margin:20px 18px 34px;min-height:650px;padding:54px clamp(24px,7vw,55px) 65px}
+ .novel-chapter-opening h1{font-size:44px}
+ .novel-epigraph{font-size:20px}
+}
+@media(max-width:600px){
+ .reader-top{margin:17px 14px 12px}
+ .reader-paper{margin:14px 9px 25px;padding:39px 22px 55px;min-height:540px;font-size:var(--reader-font-size,18px);line-height:1.88}
+ .novel-chapter-opening{padding-bottom:29px;margin-bottom:28px}
+ .chapter-series{font-size:9px;letter-spacing:1.8px}
+ .novel-chapter-opening h1{font-size:38px}
+ .chapter-deck{font-size:13px}
+ .novel-chapter-body .novel-narration{line-height:1.88;text-indent:1em}
+ .novel-section-heading{font-size:26px;margin-top:2.2em}
+ .novel-dialogue{grid-template-columns:1fr;gap:2px;padding-left:12px;margin-bottom:1em;line-height:1.75}
+ .dialogue-speaker{font-size:10px;letter-spacing:.05em;text-transform:uppercase}
+ .novel-epigraph{font-size:19px;padding-inline:5px}
+ .novel-scene-break{margin:2em auto}
+}
+@media(prefers-reduced-motion:reduce){.reader-paper{transition:none}}
