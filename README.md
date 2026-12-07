@@ -19,12 +19,12 @@ Do not upload novel chapters into this website repository. Add stories through t
 - Home page with latest published stories.
 - Novel catalogue with title, author, and genre search, genre filtering, and title sorting.
 - Separate ColorNovels collection with a dedicated visual-story reading mode.
-- Novel detail pages with published episode lists.
-- Reading view with previous/next episode navigation, adjustable text size, page width, and reading theme.
+- Novel detail pages with published episode lists and resume-reading shortcuts.
+- Reading view with previous/next episode navigation, keyboard shortcuts, estimated reading time, sharing, adjustable text size, page width, reading theme, bookmarks, and saved progress.\n- My Library page for local reading progress and bookmarked episodes.
 - Responsive desktop and mobile navigation.
 - Accessible focus indicators, labelled catalogue controls, keyboard-friendly story cards, and loading/error messages.
 
-## 3. How the website is uploaded and published
+## 3. Reader privacy and local data\n\nReading progress, bookmarks, and reader display preferences are stored in the visitor’s browser local storage. They are not sent to the Novels-Twines API, are not available on other devices, and may be removed when browser site data is cleared. The public reading catalogue remains accessible without signing in.\n\n## 4. How the website is uploaded and published
 
 The website is hosted using **GitHub Pages**.
 
@@ -38,7 +38,7 @@ The website is hosted using **GitHub Pages**.
 
 There is no separate build command in the current deployment workflow: GitHub Pages receives the static files directly from the repository. A change to the website code requires a website deployment.
 
-## 4. How novels and episodes appear on the website
+## 5. How novels and episodes appear on the website
 
 Novel content is loaded separately from:
 
@@ -62,7 +62,7 @@ The website currently fetches the Content repository's `main` branch when a visi
 
 For the complete GitHub upload instructions, metadata examples, episode format, artwork steps, review process, and publication checklist, follow the [Content repository README](https://github.com/Novels-Twines/Novels-Twines-Content/blob/main/README.md).
 
-## 5. Add or update a novel — short workflow
+## 11. Add or update a novel — short workflow
 
 1. Open the Content repository and create a feature branch from `main`.
 2. Add or edit the novel metadata file under `novels/<novel-id>/novel.json`. For a ColorNovel, use `color-novels/<color-novel-id>/novel.json`.
