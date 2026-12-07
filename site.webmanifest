@@ -1,0 +1,17 @@
+{
+  "name": "Novels-Twines",
+  "short_name": "Novels-Twines",
+  "start_url": "/Creative-NovelS/",
+  "scope": "/Creative-NovelS/",
+  "display": "standalone",
+  "background_color": "#100b0d",
+  "theme_color": "#100b0d",
+  "icons": [
+    {
+      "src": "assets/novels-twines.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
